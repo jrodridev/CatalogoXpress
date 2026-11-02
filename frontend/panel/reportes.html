@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes &amp; Estadísticas | CatálogoXpress</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/img/sistema/logo.svg">
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS Modulares -->
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/navbar.css">
+    <link rel="stylesheet" href="/assets/css/panel.css">
+    <script src="/assets/js/config.js"></script>
+
+    <style>
+        .report-filters-bar {
+            background: var(--color-card);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .period-buttons-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .period-btn {
+            background: transparent;
+            border: 1.5px solid var(--color-glass-border);
+            color: var(--color-heading);
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .period-btn:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        .period-btn.active {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #ffffff;
+            box-shadow: 0 2px 10px var(--color-primary-glow);
+        }
+
+        .custom-date-range {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .custom-date-input {
+            padding: 7px 12px;
+            font-size: 0.85rem;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--color-input-border);
+            background: var(--color-input-bg);
+            color: var(--color-text);
+            outline: none;
+        }
+
+        .custom-date-input:focus {
+            border-color: var(--color-primary);
+        }
+
+        .report-highlight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .highlight-card {
+            background: var(--color-card);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: var(--shadow-soft);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .highlight-card.star {
+            border-left: 4px solid #F59E0B;
+        }
+
+        .highlight-card.alert-low {
+            border-left: 4px solid #EF4444;
+        }
+
+        .highlight-card.inventory {
+            border-left: 4px solid #10B981;
+        }
+
+        .highlight-card.sales {
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .highlight-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-muted);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .highlight-value-main {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--color-heading);
+            margin-bottom: 4px;
+        }
+
+        .highlight-subtext {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+        }
+
+        .badge-payment-qr {
+            background: rgba(37, 99, 235, 0.12);
+            color: #2563EB;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 0.78rem;
+        }
+
+        .badge-payment-cash {
+            background: rgba(16, 185, 129, 0.12);
+            color: #10B981;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 0.78rem;
+        }
+
+        @media print {
+            .panel-header, .report-filters-bar, .no-print, .btn, .panel-tab-btn {
+                display: none !important;
+            }
+            .panel-main {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .panel-card {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+        }
+    </style>
+</head>
+<body class="panel-body">
+
+    <!-- Header Panel -->
+    <header class="panel-header">
+        <div class="panel-header-inner">
+            <div class="panel-brand-box">
+                <a href="/">
+                    <img src="/assets/img/sistema/logo.svg" alt="CatálogoXpress" class="dynamic-logo">
+                </a>
+                <div>
+                    <span class="panel-title-text dynamic-business-name"></span>
+                    <span class="badge" id="user-role-badge" style="margin-left: 8px;"></span>
+                </div>
+            </div>
+
+            <!-- Navegación entre Módulos -->
+            <nav class="panel-nav-tabs">
+                <a href="/panel/superadmin" class="panel-tab-btn" id="tab-superadmin" style="display:none;"><i class="fas fa-users-cog"></i> Usuarios</a>
+                <a href="/panel/admin" class="panel-tab-btn" id="tab-admin" style="display:none;"><i class="fas fa-palette"></i> Apariencia &amp; Info</a>
+                <a href="/panel/gerente" class="panel-tab-btn" id="tab-gerente"><i class="fas fa-boxes"></i> Inventario</a>
+                <a href="/panel/vendedor" class="panel-tab-btn" id="tab-vendedor"><i class="fas fa-cash-register"></i> Terminal Ventas</a>
+                <a href="/panel/reportes" class="panel-tab-btn active" id="tab-reportes"><i class="fas fa-chart-line"></i> Reportes</a>
+            </nav>
+
+            <div class="panel-user-box">
+                <button class="theme-toggle-btn" id="theme-btn" title="Modo Día/Noche">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="user-badge-role">
+                    <i class="fas fa-user-circle"></i> <span id="current-user-name">Usuario</span>
+                </div>
+                <button class="btn btn-outline" style="padding: 8px 14px; font-size: 0.85rem;" onclick="ProfileManager.openModal()" title="Editar Mi Perfil o Cambiar Contraseña">
+                    <i class="fas fa-key"></i> Mi Perfil
+                </button>
+                <button class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="panel-main">
+        <div class="panel-heading-row">
+            <div>
+                <h1 class="panel-page-title"><i class="fas fa-chart-pie" style="color:var(--color-primary);"></i> Reportes &amp; Análisis de Ventas</h1>
+                <p style="color: var(--color-text-muted);">
+                    Consulta cuánto se vendió, stock disponible, producto estrella y productos de menor rotación por período.
+                </p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;" class="no-print">
+                <button class="btn btn-outline" onclick="window.print()" title="Imprimir o guardar en PDF">
+                    <i class="fas fa-print"></i> Imprimir Reporte
+                </button>
+                <button class="btn btn-outline" onclick="exportReportToCSV()" title="Descargar datos en Excel / CSV">
+                    <i class="fas fa-file-csv"></i> Exportar CSV
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra de Filtros por Período -->
+        <div class="report-filters-bar no-print">
+            <div class="period-buttons-group">
+                <button type="button" class="period-btn active" onclick="setPeriodFilter('diario', this)">
+                    <i class="fas fa-calendar-day"></i> Hoy (Diario)
+                </button>
+                <button type="button" class="period-btn" onclick="setPeriodFilter('semanal', this)">
+                    <i class="fas fa-calendar-week"></i> Esta Semana
+                </button>
+                <button type="button" class="period-btn" onclick="setPeriodFilter('mensual', this)">
+                    <i class="fas fa-calendar-alt"></i> Este Mes
+                </button>
+                <button type="button" class="period-btn" onclick="setPeriodFilter('anual', this)">
+                    <i class="fas fa-calendar"></i> Este Año
+                </button>
+                <button type="button" class="period-btn" onclick="toggleCustomRange(this)">
+                    <i class="fas fa-sliders-h"></i> Personalizado (Fechas)
+                </button>
+            </div>
+
+            <!-- Rango de Fechas Personalizado -->
+            <div class="custom-date-range" id="custom-date-box" style="display: none;">
+                <label style="font-size: 0.82rem; font-weight: 700;">Desde:</label>
+                <input type="date" id="date-start" class="custom-date-input">
+                <label style="font-size: 0.82rem; font-weight: 700;">Hasta:</label>
+                <input type="date" id="date-end" class="custom-date-input">
+                <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.85rem;" onclick="applyCustomDateFilter()">
+                    <i class="fas fa-filter"></i> Aplicar
+                </button>
+            </div>
+        </div>
+
+        <!-- Subtítulo de Período Activo -->
+        <div style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+            <div style="font-size: 0.95rem; font-weight: 700; color: var(--color-heading);">
+                <i class="fas fa-clock" style="color:var(--color-primary);"></i> Período Activo: <span id="label-active-period" style="color:var(--color-primary);">Hoy</span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--color-text-muted);" id="label-date-generated"></div>
+        </div>
+
+        <!-- 4 Tarjetas de KPIs Principales -->
+        <div class="report-highlight-grid">
+            <!-- 1. Cuánto se vendió -->
+            <div class="highlight-card sales">
+                <div>
+                    <div class="highlight-title"><i class="fas fa-coins" style="color:var(--color-primary);"></i> Total Vendido (Ingresos)</div>
+                    <div class="highlight-value-main" id="kpi-total-vendido">0.00 Bs</div>
+                    <div class="highlight-subtext" id="kpi-pedidos-count">0 pedidos concretados</div>
+                </div>
+                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--color-glass-border); font-size: 0.82rem; display: flex; justify-content: space-between;">
+                    <span><i class="fas fa-qrcode" style="color:#2563EB;"></i> QR: <strong id="kpi-qr-monto">0.00 Bs</strong></span>
+                    <span><i class="fas fa-money-bill-wave" style="color:#10B981;"></i> Efectivo: <strong id="kpi-cash-monto">0.00 Bs</strong></span>
+                </div>
+            </div>
+
+            <!-- 2. Cuánto se tiene disponible -->
+            <div class="highlight-card inventory">
+                <div>
+                    <div class="highlight-title"><i class="fas fa-warehouse" style="color:#10B981;"></i> Inventario Disponible</div>
+                    <div class="highlight-value-main" id="kpi-stock-disponible" style="color:#10B981;">0 uds</div>
+                    <div class="highlight-subtext" id="kpi-total-prods-count">En 0 productos registrados</div>
+                </div>
+                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--color-glass-border); font-size: 0.82rem; display: flex; justify-content: space-between;">
+                    <span>Valor en Stock: <strong id="kpi-stock-valorizado">0.00 Bs</strong></span>
+                    <span><strong id="kpi-agotados-count" style="color:#EF4444;">0 agotados</strong></span>
+                </div>
+            </div>
+
+            <!-- 3. Producto que más salió -->
+            <div class="highlight-card star">
+                <div>
+                    <div class="highlight-title"><i class="fas fa-trophy" style="color:#F59E0B;"></i> Producto Estrella (Más Vendido)</div>
+                    <div class="highlight-value-main" id="kpi-top-prod-nombre" style="font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        Cargando...
+                    </div>
+                    <div class="highlight-subtext" id="kpi-top-prod-qty">0 unidades vendidas</div>
+                </div>
+                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--color-glass-border); font-size: 0.82rem; color: #F59E0B; font-weight: 700;">
+                    Recaudó: <span id="kpi-top-prod-monto">0.00 Bs</span>
+                </div>
+            </div>
+
+            <!-- 4. Producto que menos salió -->
+            <div class="highlight-card alert-low">
+                <div>
+                    <div class="highlight-title"><i class="fas fa-exclamation-triangle" style="color:#EF4444;"></i> Menor Rotación (Menos Vendido)</div>
+                    <div class="highlight-value-main" id="kpi-low-prod-nombre" style="font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        Cargando...
+                    </div>
+                    <div class="highlight-subtext" id="kpi-low-prod-qty">0 unidades vendidas</div>
+                </div>
+                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--color-glass-border); font-size: 0.82rem; color: #EF4444;">
+                    Stock restante: <strong id="kpi-low-prod-stock">0 uds</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla: Ranking de Salida de Productos en el Período -->
+        <div class="panel-card" style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                <h2 class="panel-card-title" style="margin: 0;"><i class="fas fa-sort-amount-down"></i> Ranking de Productos (Mayor a Menor Salida)</h2>
+                <span style="font-size: 0.85rem; color: var(--color-text-muted);">Muestra qué productos generan más rotación y cuáles tienen stock estancado.</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="panel-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Precio Unit.</th>
+                            <th>Unidades Vendidas</th>
+                            <th>Total Recaudado</th>
+                            <th>Stock Disponible</th>
+                            <th>Estado de Rotación</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-table-body">
+                        <tr><td colspan="7" style="text-align: center; padding: 30px;">Cargando estadísticas...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tabla: Detalle de Ventas del Período -->
+        <div class="panel-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                <h2 class="panel-card-title" style="margin: 0;"><i class="fas fa-receipt"></i> Detalle de Transacciones del Período</h2>
+                <div style="max-width: 300px; width: 100%;" class="no-print">
+                    <input type="text" id="sales-search-input" class="form-control" placeholder="Buscar por cliente o producto..." oninput="filterSalesTable()">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="panel-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha y Hora</th>
+                            <th>Producto(s)</th>
+                            <th>Cant.</th>
+                            <th>Total Cobrado</th>
+                            <th>Método de Pago</th>
+                            <th>Cliente</th>
+                            <th>Vendedor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-table-body">
+                        <tr><td colspan="8" style="text-align: center; padding: 30px;">Cargando historial de ventas...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="/assets/js/notification.js"></script>
+    <script src="/assets/js/profile.js"></script>
+    <script src="/assets/js/script.js"></script>
+
+    <script>
+        let currentPeriod = 'diario';
+        let currentReportData = null;
+
+        async function checkReportesAuth() {
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/auth/validar-sesion`);
+                const data = await res.json();
+
+                if (!data.authenticated || !['superadmin', 'admin', 'gerente'].includes(data.user.rol)) {
+                    showNotification("Acceso restringido para Administradores y Gerentes.", "error");
+                    setTimeout(() => { window.location.href = '/panel/login'; }, 1000);
+                    return false;
+                }
+
+                localStorage.setItem('catalogoxpress_user', JSON.stringify(data.user));
+                localStorage.setItem('usuario', JSON.stringify(data.user));
+                AppConfig.applyUserPermissions(data.user);
+                return true;
+            } catch (err) {
+                console.error("Error al validar sesión en Reportes:", err);
+                return false;
+            }
+        }
+
+        async function initReportPage() {
+            // Aplicar de inmediato permisos y tabs desde la caché para evitar cualquier parpadeo
+            AppConfig.applyCachedUserPermissions();
+
+            const ok = await checkReportesAuth();
+            if (!ok) return;
+
+            try {
+                // Cargar reporte inicial de hoy
+                const now = new Date();
+                const dateEndEl = document.getElementById('date-end');
+                const dateStartEl = document.getElementById('date-start');
+                if (dateEndEl) dateEndEl.value = now.toISOString().split('T')[0];
+                const sevenDaysAgo = new Date();
+                sevenDaysAgo.setDate(now.getDate() - 7);
+                if (dateStartEl) dateStartEl.value = sevenDaysAgo.toISOString().split('T')[0];
+
+                const dateGenEl = document.getElementById('label-date-generated');
+                if (dateGenEl) {
+                    dateGenEl.textContent = `Generado el: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`;
+                }
+
+                await fetchReports();
+            } catch (err) {
+                console.error("Error inicializando reporte:", err);
+            }
+        }
+
+        async function fetchReports(customQuery = '') {
+            try {
+                const apiBase = AppConfig.getApiBase();
+                let url = `${apiBase}/reportes?periodo=${encodeURIComponent(currentPeriod)}`;
+                if (customQuery) {
+                    url += `&${customQuery}`;
+                }
+
+                const res = await AppConfig.authFetch(url);
+                const json = await res.json();
+
+                if (json.success) {
+                    currentReportData = json;
+                    renderReportUI(json);
+                } else {
+                    showNotification(json.error || "No se pudo cargar el reporte.", "error");
+                }
+            } catch (err) {
+                console.error("Error al obtener reportes:", err);
+                showNotification("Error de conexión al cargar estadísticas.", "error");
+            }
+        }
+
+        function setPeriodFilter(period, btnElement) {
+            currentPeriod = period;
+            document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+            document.getElementById('custom-date-box').style.display = 'none';
+
+            fetchReports();
+        }
+
+        function toggleCustomRange(btnElement) {
+            currentPeriod = 'personalizado';
+            document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+            
+            const box = document.getElementById('custom-date-box');
+            box.style.display = 'flex';
+        }
+
+        function applyCustomDateFilter() {
+            const start = document.getElementById('date-start').value;
+            const end = document.getElementById('date-end').value;
+
+            if (!start) {
+                showNotification("Por favor selecciona la fecha de inicio.", "warning");
+                return;
+            }
+
+            currentPeriod = 'personalizado';
+            const query = `fecha_inicio=${encodeURIComponent(start)}&fecha_fin=${encodeURIComponent(end || start)}`;
+            fetchReports(query);
+        }
+
+        function renderReportUI(data) {
+            const currency = window.businessCurrency || 'Bs';
+
+            // Etiqueta de período
+            document.getElementById('label-active-period').textContent = data.periodo.label || 'Personalizado';
+
+            // 1. Cuánto se vendió
+            document.getElementById('kpi-total-vendido').textContent = `${data.ventas.total_ingresos.toFixed(2)} ${currency}`;
+            document.getElementById('kpi-pedidos-count').textContent = `${data.ventas.total_transacciones} pedidos (${data.ventas.unidades_vendidas} unidades vendidas)`;
+            document.getElementById('kpi-qr-monto').textContent = `${data.ventas.ingresos_qr.toFixed(2)} ${currency}`;
+            document.getElementById('kpi-cash-monto').textContent = `${data.ventas.ingresos_efectivo.toFixed(2)} ${currency}`;
+
+            // 2. Inventario disponible
+            document.getElementById('kpi-stock-disponible').textContent = `${data.inventario.unidades_disponibles} uds`;
+            document.getElementById('kpi-total-prods-count').textContent = `En ${data.inventario.total_productos} productos registrados`;
+            document.getElementById('kpi-stock-valorizado').textContent = `${data.inventario.valor_stock_total.toFixed(2)} ${currency}`;
+            document.getElementById('kpi-agotados-count').textContent = `${data.inventario.productos_agotados} agotados`;
+
+            // 3. Producto estrella (más vendido)
+            if (data.producto_mas_vendido && data.producto_mas_vendido.unidades_vendidas > 0) {
+                document.getElementById('kpi-top-prod-nombre').textContent = data.producto_mas_vendido.nombre;
+                document.getElementById('kpi-top-prod-qty').textContent = `${data.producto_mas_vendido.unidades_vendidas} unidades vendidas`;
+                document.getElementById('kpi-top-prod-monto').textContent = `${parseFloat(data.producto_mas_vendido.total_generado || 0).toFixed(2)} ${currency}`;
+            } else {
+                document.getElementById('kpi-top-prod-nombre').textContent = 'Sin ventas en el período';
+                document.getElementById('kpi-top-prod-qty').textContent = '0 unidades vendidas';
+                document.getElementById('kpi-top-prod-monto').textContent = `0.00 ${currency}`;
+            }
+
+            // 4. Menor rotación
+            if (data.producto_menos_vendido) {
+                document.getElementById('kpi-low-prod-nombre').textContent = data.producto_menos_vendido.nombre;
+                document.getElementById('kpi-low-prod-qty').textContent = `${data.producto_menos_vendido.unidades_vendidas || 0} unidades vendidas`;
+                document.getElementById('kpi-low-prod-stock').textContent = `${data.producto_menos_vendido.stock_disponible || 0} uds`;
+            } else {
+                document.getElementById('kpi-low-prod-nombre').textContent = 'Sin datos';
+                document.getElementById('kpi-low-prod-qty').textContent = '0 unidades';
+                document.getElementById('kpi-low-prod-stock').textContent = '0 uds';
+            }
+
+            // Tabla Ranking
+            renderRankingTable(data.ranking);
+
+            // Tabla Transacciones
+            renderSalesTable(data.transacciones);
+        }
+
+        function renderRankingTable(ranking) {
+            const tbody = document.getElementById('ranking-table-body');
+            const currency = window.businessCurrency || 'Bs';
+
+            if (!ranking || ranking.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 25px;">No hay productos registrados en el inventario.</td></tr>`;
+                return;
+            }
+
+            const maxUnits = Math.max(...ranking.map(r => r.unidades_vendidas), 1);
+
+            tbody.innerHTML = ranking.map((p, index) => {
+                const pct = Math.round((p.unidades_vendidas / maxUnits) * 100);
+                let badgeClass = 'badge-secondary';
+                let badgeLabel = 'Sin Salida';
+
+                if (index === 0 && p.unidades_vendidas > 0) {
+                    badgeClass = 'badge-warning';
+                    badgeLabel = '⭐ Más Vendido';
+                } else if (p.unidades_vendidas > 0) {
+                    badgeClass = 'badge-success';
+                    badgeLabel = 'Activo';
+                }
+
+                const stockBadge = p.stock_disponible <= 0 
+                    ? `<span class="badge badge-danger">Agotado (0)</span>` 
+                    : (p.stock_disponible <= 5 
+                        ? `<span class="badge badge-warning">${p.stock_disponible} uds (Bajo)</span>` 
+                        : `<span class="badge badge-success">${p.stock_disponible} uds</span>`);
+
+                const imgSrc = p.imagen_url || '/assets/img/sistema/default_product.svg';
+
+                return `
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <img src="${imgSrc}" style="width:36px; height:36px; border-radius:6px; object-fit:cover; background:#f0f0f0;" onerror="this.onerror=null;this.src='/assets/img/sistema/default_product.svg';">
+                                <div>
+                                    <strong style="color:var(--color-heading);">${escapeHtml(p.nombre)}</strong>
+                                    <div style="font-size:0.75rem; color:var(--color-text-muted);">ID: #${p.id}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge badge-info">${escapeHtml(p.categoria || 'General')}</span></td>
+                        <td><strong>${parseFloat(p.precio).toFixed(2)} ${currency}</strong></td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <strong style="font-size:1.05rem;">${p.unidades_vendidas}</strong>
+                                <div style="flex:1; max-width:80px; height:6px; background:var(--color-glass-border); border-radius:3px; overflow:hidden;">
+                                    <div style="width:${pct}%; height:100%; background:var(--color-primary); border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong style="color:var(--color-primary);">${parseFloat(p.total_generado).toFixed(2)} ${currency}</strong></td>
+                        <td>${stockBadge}</td>
+                        <td><span class="badge ${badgeClass}">${badgeLabel}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderSalesTable(sales) {
+            const tbody = document.getElementById('sales-table-body');
+            const currency = window.businessCurrency || 'Bs';
+
+            if (!sales || sales.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 25px; color:var(--color-text-muted);">No se registraron ventas en el período seleccionado.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sales.map(s => {
+                const dateStr = new Date(s.fecha).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+                const isQr = (s.metodo_pago || '').toLowerCase().includes('qr') || (s.metodo_pago || '').toLowerCase().includes('transferencia');
+                const paymentBadge = isQr 
+                    ? `<span class="badge-payment-qr"><i class="fas fa-qrcode"></i> ${escapeHtml(s.metodo_pago)}</span>`
+                    : `<span class="badge-payment-cash"><i class="fas fa-money-bill"></i> ${escapeHtml(s.metodo_pago || 'Efectivo')}</span>`;
+
+                return `
+                    <tr>
+                        <td><strong>#${s.id}</strong></td>
+                        <td style="font-size:0.82rem; color:var(--color-text-muted);">${dateStr}</td>
+                        <td><strong>${escapeHtml(s.producto_nombre || 'Venta de Productos')}</strong></td>
+                        <td><span class="badge badge-info">${s.cantidad}</span></td>
+                        <td><strong style="color:var(--color-primary); font-size:1rem;">${parseFloat(s.total).toFixed(2)} ${currency}</strong></td>
+                        <td>${paymentBadge}</td>
+                        <td>${escapeHtml(s.cliente_nombre || 'Cliente Mostrador')}</td>
+                        <td><small style="color:var(--color-text-muted);">${escapeHtml(s.vendedor_nombre || 'Sistema')}</small></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterSalesTable() {
+            const query = document.getElementById('sales-search-input').value.toLowerCase().trim();
+            if (!currentReportData || !currentReportData.transacciones) return;
+
+            const filtered = currentReportData.transacciones.filter(s => {
+                const prod = (s.producto_nombre || '').toLowerCase();
+                const client = (s.cliente_nombre || '').toLowerCase();
+                const method = (s.metodo_pago || '').toLowerCase();
+                return prod.includes(query) || client.includes(query) || method.includes(query);
+            });
+
+            renderSalesTable(filtered);
+        }
+
+        function exportReportToCSV() {
+            if (!currentReportData || !currentReportData.ranking) {
+                showNotification("No hay datos disponibles para exportar.", "warning");
+                return;
+            }
+
+            let csv = "ID,Producto,Categoria,Precio_Bs,Unidades_Vendidas,Total_Generado_Bs,Stock_Disponible\n";
+            currentReportData.ranking.forEach(p => {
+                csv += `"${p.id}","${p.nombre.replace(/"/g, '""')}","${p.categoria || ''}",${p.precio},${p.unidades_vendidas},${p.total_generado},${p.stock_disponible}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `reporte_ventas_${currentPeriod}_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showNotification("✓ Reporte CSV descargado con éxito.", "success");
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        async function logout() {
+            await AppConfig.logout();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initReportPage();
+        });
+    </script>
+</body>
+</html>

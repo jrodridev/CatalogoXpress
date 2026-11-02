@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 90" width="100%" height="100%">
+  <defs>
+    <linearGradient id="gradPrimary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+    <linearGradient id="gradSecondary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+    <linearGradient id="gradBolt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#2563EB" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Icon Emblem (Shopping Bag + Lightning Bolt) -->
+  <g transform="translate(10, 10)" filter="url(#shadow)">
+    <!-- Bag Body -->
+    <rect x="5" y="16" width="56" height="50" rx="14" fill="url(#gradPrimary)" />
+    <!-- Handle -->
+    <path d="M 22 16 C 22 5, 44 5, 44 16" fill="none" stroke="url(#gradSecondary)" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Fast Lightning Emblem -->
+    <path d="M 35 24 L 24 43 L 34 43 L 29 60 L 44 39 L 34 39 Z" fill="url(#gradBolt)" />
+    <!-- Sparkle dot -->
+    <circle cx="50" cy="26" r="3.5" fill="#FFFFFF" />
+  </g>
+
+  <!-- Typography with solid contrast on light backgrounds -->
+  <text x="85" y="48" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="32" font-weight="800" fill="#0F172A" letter-spacing="-0.5">
+    Catálogo<tspan fill="url(#gradPrimary)">Xpress</tspan>
+  </text>
+  <text x="87" y="67" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#64748B" letter-spacing="2.8">
+    CATÁLOGO &amp; PEDIDOS RÁPIDOS
+  </text>
+</svg>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto y Ubicación | CatálogoXpress</title>
+    <meta name="description" content="Encuentra nuestra ubicación, horarios de atención y comunícate con CatálogoXpress.">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/sistema/logo.svg">
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/navbar.css">
+    <link rel="stylesheet" href="/assets/css/catalog.css">
+    <script src="/assets/js/config.js"></script>
+</head>
+<body>
+
+    <!-- Orbes de luz -->
+    <div class="bg-orb orb-primary"></div>
+    <div class="bg-orb orb-secondary"></div>
+
+    <!-- Navbar -->
+    <header class="navbar-container">
+        <div class="navbar">
+            <a href="/" class="nav-brand">
+                <img src="/assets/img/sistema/logo.svg" alt="Logo CatálogoXpress" class="nav-logo-img dynamic-logo" id="logo-header">
+                <span class="nav-brand-title dynamic-business-name">Catálogo<span>Xpress</span></span>
+            </a>
+
+            <ul class="nav-links" id="nav-links">
+                <li><a href="/"><i class="fas fa-home"></i> Inicio</a></li>
+                <li><a href="/#catalogo"><i class="fas fa-th-large"></i> Catálogo</a></li>
+                <li><a href="/contacto" class="active"><i class="fas fa-envelope"></i> Contacto y Ubicación</a></li>
+                <li><a href="/carrito"><i class="fas fa-shopping-bag"></i> Mi Pedido</a></li>
+                <li class="mobile-only-drawer-item"><a href="/panel/login"><i class="fas fa-user-shield"></i> Acceso al Personal</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button class="theme-toggle-btn" id="theme-btn" title="Modo Día/Noche">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="/carrito" class="cart-icon-btn" title="Ver Carrito">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" style="display: none;">0</span>
+                </a>
+                <a href="/panel/login" class="panel-link-btn" title="Panel Personal">
+                    <i class="fas fa-user-shield"></i>
+                </a>
+                <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir Menú">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main style="max-width: 1200px; margin: 50px auto 80px; padding: 0 24px;">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <div class="hero-pill">
+                <i class="fas fa-store"></i> Atención Personalizada
+            </div>
+            <h1 class="hero-title">Contacto &amp; Ubicación del Negocio</h1>
+            <p class="hero-subtitle dynamic-slogan">
+                Estamos listos para atenderte con la mejor calidad y rapidez.
+            </p>
+        </div>
+
+        <div class="location-card">
+            <div class="location-info">
+                <h2 class="location-title dynamic-business-name">CatálogoXpress</h2>
+                <p class="location-desc dynamic-description">
+                    Encuentra los mejores productos y promociones al instante con atención personalizada y pedidos directos a WhatsApp.
+                </p>
+
+                <ul class="location-details-list">
+                    <li class="location-detail-item store-physical-only">
+                        <div class="location-icon-box"><i class="fas fa-map-marker-alt"></i></div>
+                        <div class="location-detail-text">
+                            <h4>Dirección Física</h4>
+                            <p class="dynamic-address">Av. Principal #123, Edificio San Martín, Planta Baja</p>
+                        </div>
+                    </li>
+                    <li class="location-detail-item">
+                        <div class="location-icon-box"><i class="fab fa-whatsapp"></i></div>
+                        <div class="location-detail-text">
+                            <h4>Teléfono &amp; WhatsApp</h4>
+                            <p><a href="#" class="dynamic-whatsapp" target="_blank">+591 73612232</a></p>
+                        </div>
+                    </li>
+                    <li class="location-detail-item">
+                        <div class="location-icon-box"><i class="fas fa-envelope"></i></div>
+                        <div class="location-detail-text">
+                            <h4>Correo Electrónico</h4>
+                            <p class="dynamic-email">contacto@catalogoxpress.com</p>
+                        </div>
+                    </li>
+                    <li class="location-detail-item">
+                        <div class="location-icon-box"><i class="fas fa-clock"></i></div>
+                        <div class="location-detail-text">
+                            <h4>Horarios de Atención</h4>
+                            <p class="dynamic-schedule">Lunes a Sábado: 08:30 - 20:00</p>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="store-virtual-only" style="display: none; padding: 18px; background: rgba(16,185,129,0.08); border: 1.5px dashed #10B981; border-radius: var(--radius-md); margin-top: 16px;">
+                    <strong style="display: flex; align-items: center; gap: 8px; color: #10B981; font-size: 1rem; margin-bottom: 6px;">
+                        <i class="fas fa-shipping-fast"></i> Tienda Virtual con Envíos por Delivery
+                    </strong>
+                    <p style="font-size: 0.88rem; color: var(--color-text-muted); margin: 0;">
+                        Atendemos tus compras 100% online con envíos rápidos a tu domicilio o trabajo. Escríbenos directamente a WhatsApp para cotizaciones o consultas de pedidos.
+                    </p>
+                </div>
+
+                <div class="location-buttons-row store-physical-only">
+                    <a href="https://maps.google.com" target="_blank" class="btn btn-primary btn-open-google-maps">
+                        <i class="fas fa-directions"></i> Abrir en Google Maps
+                    </a>
+                    <button class="btn btn-outline btn-share-location">
+                        <i class="fas fa-share-alt"></i> Compartir Ubicación
+                    </button>
+                </div>
+            </div>
+
+            <div class="map-container store-physical-only" id="google-map-embed">
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-container">
+        <div class="footer-content">
+            <div>
+                <div class="footer-brand dynamic-business-name">CatálogoXpress</div>
+                <p style="color: rgba(255,255,255,0.7); font-size: 0.85rem; margin-top: 4px;">
+                    © <span id="current-year"></span> Todos los derechos reservados.
+                </p>
+            </div>
+            <div class="footer-social-links">
+                <a href="#" class="social-icon-btn social-fb" target="_blank" rel="noopener noreferrer" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-icon-btn social-ig" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-icon-btn social-tk" target="_blank" rel="noopener noreferrer" title="TikTok"><i class="fab fa-tiktok"></i></a>
+                <a href="#" class="social-icon-btn social-wa" target="_blank" rel="noopener noreferrer" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/assets/js/notification.js"></script>
+    <script src="/assets/js/cart.js"></script>
+    <script src="/assets/js/script.js"></script>
+</body>
+</html>

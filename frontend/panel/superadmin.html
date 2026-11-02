@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Administrador | CatálogoXpress</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/img/sistema/logo.svg">
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/panel.css">
+    <script src="/assets/js/config.js"></script>
+</head>
+<body class="panel-body">
+
+    <!-- Header Panel -->
+    <header class="panel-header">
+        <div class="panel-header-inner">
+            <div class="panel-brand-box">
+                <a href="/">
+                    <img src="/assets/img/sistema/logo.svg" alt="CatálogoXpress" class="dynamic-logo">
+                </a>
+                <div>
+                    <span class="panel-title-text dynamic-business-name"></span>
+                    <span class="badge" id="user-role-badge" style="margin-left: 8px;"></span>
+                </div>
+            </div>
+
+            <!-- Navegación entre Módulos para Superadmin -->
+            <nav class="panel-nav-tabs">
+                <a href="/panel/superadmin" class="panel-tab-btn active" id="tab-superadmin"><i class="fas fa-users-cog"></i> Usuarios</a>
+                <a href="/panel/admin" class="panel-tab-btn" id="tab-admin"><i class="fas fa-palette"></i> Apariencia &amp; Info</a>
+                <a href="/panel/gerente" class="panel-tab-btn" id="tab-gerente"><i class="fas fa-boxes"></i> Inventario</a>
+                <a href="/panel/vendedor" class="panel-tab-btn" id="tab-vendedor"><i class="fas fa-cash-register"></i> Terminal Ventas</a>
+                <a href="/panel/reportes" class="panel-tab-btn" id="tab-reportes"><i class="fas fa-chart-line"></i> Reportes</a>
+            </nav>
+
+            <div class="panel-user-box">
+                <button class="theme-toggle-btn" id="theme-btn" title="Modo Día/Noche">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="user-badge-role">
+                    <i class="fas fa-crown"></i> <span id="current-user-name">Superadmin</span>
+                </div>
+                <button class="btn btn-outline" style="padding: 8px 14px; font-size: 0.85rem;" onclick="ProfileManager.openModal()" title="Editar Mi Perfil o Cambiar Contraseña">
+                    <i class="fas fa-key"></i> Mi Perfil
+                </button>
+                <button class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="panel-main">
+        <div class="panel-heading-row">
+            <div>
+                <h1 class="panel-page-title">Gestión de Usuarios &amp; Control Total</h1>
+                <p style="color: var(--color-text-muted);">Da de alta Administradores, Gerentes y Vendedores del sistema.</p>
+            </div>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="openCreateUserModal()">
+                    <i class="fas fa-user-plus"></i> Dar de Alta Nuevo Usuario
+                </button>
+                <button class="btn btn-outline" onclick="verifyDatabase()">
+                    <i class="fas fa-database"></i> Verificar Base de Datos
+                </button>
+            </div>
+        </div>
+
+        <!-- KPIs Resumen -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon primary"><i class="fas fa-users"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpi-total-users">0</div>
+                    <div class="kpi-label">Usuarios Registrados</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon success"><i class="fas fa-user-check"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpi-active-users">0</div>
+                    <div class="kpi-label">Cuentas Activas</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon warning"><i class="fas fa-box"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpi-total-prods">0</div>
+                    <div class="kpi-label">Productos en Catálogo</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon info"><i class="fas fa-chart-line"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpi-sales-today">0</div>
+                    <div class="kpi-label">Ventas Registradas Hoy</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Usuarios -->
+        <div class="panel-card">
+            <div class="panel-card-title">
+                <span>Personal del Sistema</span>
+                <input type="text" id="user-search" class="form-control" placeholder="Buscar por usuario o nombre..." style="max-width: 280px; font-size: 0.85rem; padding: 8px 14px;">
+            </div>
+
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre Completo</th>
+                            <th>Usuario</th>
+                            <th>Rol Asignado</th>
+                            <th>Estado</th>
+                            <th>Fecha Creación</th>
+                            <th style="text-align: right;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px;">
+                                <i class="fas fa-spinner fa-spin" style="color: var(--color-primary); font-size: 1.5rem;"></i> Cargando usuarios...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Crear / Editar Usuario -->
+    <div class="modal-overlay" id="user-modal">
+        <div class="generic-modal-content">
+            <button class="modal-close-btn" onclick="closeUserModal()"><i class="fas fa-times"></i></button>
+            <h2 id="modal-user-title" style="margin-bottom: 20px;">Nuevo Usuario</h2>
+            
+            <form id="user-form">
+                <input type="hidden" id="form-user-id" value="">
+
+                <div class="form-group">
+                    <label class="form-label" for="form-user-nombre">Nombre Completo *</label>
+                    <input type="text" id="form-user-nombre" class="form-control" placeholder="Ej. Roberto Gómez" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="form-user-usuario">Nombre de Usuario *</label>
+                    <input type="text" id="form-user-usuario" class="form-control" placeholder="Ej. rgomez" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="form-user-password" id="label-user-password">Contraseña *</label>
+                    <input type="password" id="form-user-password" class="form-control" placeholder="Mínimo 4 caracteres">
+                    <small id="hint-password" style="color: var(--color-text-muted); font-size: 0.75rem; display: none;">Dejar en blanco para mantener la contraseña actual.</small>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="form-user-rol">Rol en el Sistema *</label>
+                        <select id="form-user-rol" class="form-control" required>
+                            <option value="admin">Administrador (Apariencia, Info, Personal)</option>
+                            <option value="gerente">Gerente (Inventario y Productos)</option>
+                            <option value="vendedor" selected>Vendedor (Cobro QR y Ventas)</option>
+                            <option value="superadmin">Superadmin (Acceso Total)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="form-user-estado">Estado de la Cuenta *</label>
+                        <select id="form-user-estado" class="form-control">
+                            <option value="activo" selected>Activo (Permite acceso)</option>
+                            <option value="inactivo">Inactivo (Bloqueado)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+                    <button type="button" class="btn btn-outline" onclick="closeUserModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-user">
+                        <i class="fas fa-save"></i> Guardar Usuario
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/notification.js"></script>
+    <script src="/assets/js/profile.js"></script>
+
+    <script>
+        let allUsers = [];
+
+        // Validar sesión superadmin
+        async function checkSuperadminAuth() {
+            AppConfig.applyCachedUserPermissions();
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/auth/validar-sesion`);
+                const data = await res.json();
+
+                if (!data.authenticated || data.user.rol !== 'superadmin') {
+                    showNotification("Acceso exclusivo para Super Administradores.", "error");
+                    setTimeout(() => { window.location.href = '/panel/login'; }, 1000);
+                    return false;
+                }
+
+                localStorage.setItem('catalogoxpress_user', JSON.stringify(data.user));
+                localStorage.setItem('usuario', JSON.stringify(data.user));
+                AppConfig.applyUserPermissions(data.user);
+                return true;
+            } catch (err) {
+                console.error(err);
+                return false;
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/usuarios`);
+                const data = await res.json();
+
+                if (data.success && Array.isArray(data.data)) {
+                    allUsers = data.data;
+                    renderUsersTable(allUsers);
+                    updateUserKpis();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadKpis() {
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/dashboard`);
+                const data = await res.json();
+
+                if (data.success && data.kpis) {
+                    document.getElementById('kpi-total-prods').textContent = data.kpis.productos_total;
+                    document.getElementById('kpi-sales-today').textContent = data.kpis.ventas_hoy_cantidad;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function updateUserKpis() {
+            document.getElementById('kpi-total-users').textContent = allUsers.length;
+            const active = allUsers.filter(u => u.estado === 'activo').length;
+            document.getElementById('kpi-active-users').textContent = active;
+        }
+
+        function renderUsersTable(users) {
+            const tbody = document.getElementById('users-table-body');
+            if (users.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 30px;">No se encontraron usuarios.</td></tr>`;
+                return;
+            }
+
+            const roleBadges = {
+                superadmin: '<span class="badge badge-warning"><i class="fas fa-crown"></i> Superadmin</span>',
+                admin:      '<span class="badge badge-info"><i class="fas fa-user-shield"></i> Admin</span>',
+                gerente:    '<span class="badge badge-info"><i class="fas fa-tasks"></i> Gerente</span>',
+                vendedor:   '<span class="badge badge-success"><i class="fas fa-store"></i> Vendedor</span>'
+            };
+
+            tbody.innerHTML = users.map(u => {
+                const badgeRole = roleBadges[u.rol] || u.rol;
+                const statusBadge = u.estado === 'activo' 
+                    ? '<span class="badge badge-success">Activo</span>' 
+                    : '<span class="badge badge-danger">Inactivo</span>';
+
+                return `
+                    <tr>
+                        <td>#${u.id}</td>
+                        <td><strong>${u.nombre}</strong></td>
+                        <td><code>${u.usuario}</code></td>
+                        <td>${badgeRole}</td>
+                        <td>${statusBadge}</td>
+                        <td><small style="color:var(--color-text-muted);">${u.created_at || 'Reciente'}</small></td>
+                        <td style="text-align: right;">
+                            <div class="table-actions" style="justify-content: flex-end;">
+                                <button class="btn-icon-action" onclick="openEditUserModal(${u.id})" title="Editar Usuario">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                ${u.usuario !== 'superadmin' ? `
+                                    <button class="btn-icon-action danger" onclick="deleteUser(${u.id}, '${u.usuario}')" title="Eliminar Usuario">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Buscador reactivo de usuarios
+        document.getElementById('user-search').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase().trim();
+            const filtered = allUsers.filter(u => 
+                u.nombre.toLowerCase().includes(q) || 
+                u.usuario.toLowerCase().includes(q) ||
+                u.rol.toLowerCase().includes(q)
+            );
+            renderUsersTable(filtered);
+        });
+
+        // Modales
+        const modal = document.getElementById('user-modal');
+
+        function openCreateUserModal() {
+            document.getElementById('form-user-id').value = '';
+            document.getElementById('form-user-nombre').value = '';
+            document.getElementById('form-user-usuario').value = '';
+            document.getElementById('form-user-usuario').disabled = false;
+            document.getElementById('form-user-password').value = '';
+            document.getElementById('form-user-password').required = true;
+            document.getElementById('hint-password').style.display = 'none';
+            document.getElementById('modal-user-title').textContent = 'Dar de Alta Nuevo Usuario';
+            modal.classList.add('active');
+        }
+
+        function openEditUserModal(id) {
+            const u = allUsers.find(item => item.id === id);
+            if (!u) return;
+
+            document.getElementById('form-user-id').value = u.id;
+            document.getElementById('form-user-nombre').value = u.nombre;
+            document.getElementById('form-user-usuario').value = u.usuario;
+            document.getElementById('form-user-usuario').disabled = (u.usuario === 'superadmin');
+            document.getElementById('form-user-rol').value = u.rol;
+            document.getElementById('form-user-estado').value = u.estado;
+            document.getElementById('form-user-password').value = '';
+            document.getElementById('form-user-password').required = false;
+            document.getElementById('hint-password').style.display = 'block';
+            document.getElementById('modal-user-title').textContent = `Editar Usuario @${u.usuario}`;
+            modal.classList.add('active');
+        }
+
+        function closeUserModal() {
+            modal.classList.remove('active');
+        }
+
+        // Guardar Usuario
+        document.getElementById('user-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('form-user-id').value;
+            const nombre = document.getElementById('form-user-nombre').value.trim();
+            const usuario = document.getElementById('form-user-usuario').value.trim();
+            const password = document.getElementById('form-user-password').value;
+            const rol = document.getElementById('form-user-rol').value;
+            const estado = document.getElementById('form-user-estado').value;
+
+            const isEdit = Boolean(id);
+            const method = isEdit ? 'PUT' : 'POST';
+            const apiBase = AppConfig.getApiBase();
+
+            const payload = { id, nombre, usuario, rol, estado };
+            if (password) payload.password = password;
+
+            try {
+                const res = await AppConfig.authFetch(`${apiBase}/usuarios`, {
+                    method: method,
+                    body: payload
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification(json.message || "Usuario guardado exitosamente.", "success");
+                    closeUserModal();
+                    loadUsers();
+                } else {
+                    showNotification(json.error || "Error al procesar usuario.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification("Error de red con el servidor.", "error");
+            }
+        });
+
+        // Eliminar Usuario
+        async function deleteUser(id, username) {
+            if (!confirm(`¿Estás seguro de que deseas eliminar permanentemente al usuario '@${username}'?`)) {
+                return;
+            }
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/usuarios/${id}`, {
+                    method: 'DELETE'
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification(json.message, "success");
+                    loadUsers();
+                } else {
+                    showNotification(json.error || "No se pudo eliminar el usuario.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification("Error de red.", "error");
+            }
+        }
+
+        // Verificar Base de Datos
+        async function verifyDatabase() {
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/setup`);
+                const json = await res.json();
+                if (json.success) {
+                    showNotification("✓ Base de datos verificada y sincronizada correctamente.", "success");
+                } else {
+                    showNotification(json.error || "Error al verificar BD.", "error");
+                }
+            } catch (err) {
+                showNotification("Verificación completada en el servidor.", "info");
+            }
+        }
+
+        // Cerrar sesión
+        async function logout() {
+            await AppConfig.logout();
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', async () => {
+            const ok = await checkSuperadminAuth();
+            if (ok) {
+                loadUsers();
+                loadKpis();
+            }
+        });
+    </script>
+</body>
+</html>

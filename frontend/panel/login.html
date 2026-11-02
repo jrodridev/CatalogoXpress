@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso al Panel | CatálogoXpress</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/img/sistema/logo.svg">
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/panel.css">
+    <script src="/assets/js/config.js"></script>
+
+    <style>
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card {
+            background: var(--color-glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--color-glass-border);
+            border-radius: var(--radius-lg);
+            padding: 40px 34px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: var(--shadow-heavy);
+            position: relative;
+            z-index: 10;
+            animation: fadeInBoutique 0.6s ease;
+        }
+
+        .login-logo {
+            max-height: 60px;
+            margin: 0 auto 16px;
+            display: block;
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+            color: var(--color-heading);
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 28px;
+        }
+
+    </style>
+</head>
+<body class="panel-body">
+
+    <!-- Orbes de luz -->
+    <div class="bg-orb orb-primary"></div>
+    <div class="bg-orb orb-secondary"></div>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <a href="/">
+                <img src="/assets/img/sistema/logo.svg" alt="Logo CatálogoXpress" class="login-logo dynamic-logo">
+            </a>
+            <h1 class="login-title">Acceso al Sistema</h1>
+            <p class="login-subtitle">Ingresa tus credenciales autorizadas</p>
+
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <div style="position: relative;">
+                        <input type="text" id="username" class="form-control" placeholder="Username" required style="padding-left: 42px;">
+                        <i class="fas fa-user" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted);"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <div style="position: relative;">
+                        <input type="password" id="password" class="form-control" placeholder="Password" required style="padding-left: 42px; padding-right: 42px;">
+                        <i class="fas fa-lock" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted);"></i>
+                        <button type="button" id="toggle-password" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--color-text-muted);">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="btn-submit-login" style="width: 100%; margin-top: 10px; padding: 14px;">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 24px;">
+                <a href="/" style="font-size: 0.85rem; color: var(--color-text-muted); text-decoration: underline;">
+                    <i class="fas fa-arrow-left"></i> Volver al Catálogo Público
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/notification.js"></script>
+
+    <script>
+        // Toggle ver contraseña
+        const toggleBtn = document.getElementById('toggle-password');
+        const passInput = document.getElementById('password');
+        toggleBtn.addEventListener('click', () => {
+            const isPassword = passInput.type === 'password';
+            passInput.type = isPassword ? 'text' : 'password';
+            toggleBtn.innerHTML = isPassword ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+        });
+
+        // Formulario de login
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-login');
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await fetch(`${apiBase}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usuario: user, password: pass })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    if (data.token) {
+                        localStorage.setItem('catalogoxpress_token', data.token);
+                    }
+                    if (data.user) {
+                        localStorage.setItem('catalogoxpress_user', JSON.stringify(data.user));
+                        localStorage.setItem('usuario', JSON.stringify(data.user));
+                    }
+                    showNotification(`¡Bienvenido, ${data.user.nombre}!`, 'success');
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 500);
+                } else {
+                    showNotification(data.error || 'Credenciales inválidas.', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Iniciar Sesión';
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification('Error de conexión con el servidor backend.', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Iniciar Sesión';
+            }
+        });
+    </script>
+</body>
+</html>

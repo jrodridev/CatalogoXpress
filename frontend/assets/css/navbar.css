@@ -1,0 +1,350 @@
+/* ============================================================
+   CatálogoXpress - Navbar & Header Styles
+   ============================================================ */
+
+.navbar-container {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    background: var(--color-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--color-glass-border);
+    transition: var(--transition);
+}
+
+.navbar {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    min-width: 0;
+    flex-shrink: 1;
+}
+
+.nav-logo-img {
+    height: 44px;
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+    transition: var(--transition);
+}
+
+.nav-logo-img:hover {
+    transform: scale(1.04);
+}
+
+.nav-brand-title {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--color-heading);
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-brand-title span {
+    color: var(--color-primary);
+}
+
+/* Enlaces Desktop */
+.nav-links {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 24px;
+}
+
+.nav-links a {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--color-text);
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    transition: var(--transition);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-links a:hover, .nav-links a.active {
+    color: var(--color-primary);
+    background: var(--color-primary-glow);
+}
+
+/* Botones de acción */
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.theme-toggle-btn, .cart-icon-btn, .panel-link-btn, .mobile-menu-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--color-card);
+    border: 1px solid var(--color-glass-border);
+    color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    box-shadow: var(--shadow-soft);
+    text-decoration: none;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+.theme-toggle-btn:hover, .cart-icon-btn:hover, .panel-link-btn:hover, .mobile-menu-btn:hover {
+    transform: translateY(-2px);
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.theme-toggle-btn:active, .cart-icon-btn:active, .panel-link-btn:active, .mobile-menu-btn:active {
+    transform: scale(0.92);
+}
+
+.theme-toggle-btn i, .cart-icon-btn i, .panel-link-btn i, .mobile-menu-btn i {
+    pointer-events: none;
+}
+
+/* Contador flotante del carrito */
+.cart-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: linear-gradient(135deg, #EF4444, #F87171);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 800;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+    animation: pulseBadge 2.5s infinite;
+    pointer-events: none;
+    z-index: 2;
+}
+
+@keyframes pulseBadge {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+}
+
+/* Mobile Toggle */
+.mobile-menu-btn {
+    display: none;
+}
+
+.mobile-only-drawer-item {
+    display: none;
+}
+
+/* ============================================================
+   RESPONSIVE DESIGN (Tablets y Dispositivos Móviles)
+   ============================================================ */
+
+/* Tablet & Mobile Drawer (<= 880px) */
+@media (max-width: 880px) {
+    .navbar {
+        padding: 10px 18px;
+    }
+
+    .nav-links {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        width: 100%;
+        background: var(--color-glass);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border-bottom: 1px solid var(--color-glass-border);
+        flex-direction: column;
+        padding: 20px 24px;
+        gap: 8px;
+        transform: translateY(-120%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        box-shadow: var(--shadow-heavy);
+        max-height: calc(100vh - 64px);
+        overflow-y: auto;
+        z-index: 999;
+    }
+
+    .nav-links.open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .nav-links li {
+        width: 100%;
+    }
+
+    .nav-links a {
+        width: 100%;
+        text-align: left;
+        padding: 12px 18px;
+        font-size: 1.05rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-radius: var(--radius-md);
+    }
+
+    .nav-links a i {
+        width: 22px;
+        text-align: center;
+        color: var(--color-primary);
+    }
+
+    .mobile-menu-btn {
+        display: inline-flex;
+    }
+
+    .mobile-only-drawer-item {
+        display: block;
+        border-top: 1px solid var(--color-glass-border);
+        padding-top: 10px;
+        margin-top: 6px;
+    }
+
+    .mobile-only-drawer-item a {
+        background: var(--color-primary-glow);
+        color: var(--color-primary);
+        font-weight: 700;
+    }
+}
+
+/* Dispositivos Móviles y Teléfonos (<= 768px) */
+@media (max-width: 768px) {
+    /* Ocultar el texto del título si hay logo cargado para evitar colisiones */
+    .nav-brand-title {
+        display: none !important;
+    }
+
+    .nav-brand {
+        gap: 0;
+        min-width: 0;
+        max-width: 140px;
+    }
+
+    .nav-logo-img {
+        max-height: 38px;
+        max-width: 135px;
+        width: auto;
+        height: auto;
+    }
+
+    .nav-actions {
+        gap: 10px;
+    }
+
+    .theme-toggle-btn, .cart-icon-btn, .panel-link-btn, .mobile-menu-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 1.05rem;
+    }
+}
+
+/* Pantallas Compactas de Celulares (<= 480px, ej. iPhones y Galaxies) */
+@media (max-width: 480px) {
+    .navbar {
+        padding: 8px 12px;
+    }
+
+    .nav-brand {
+        max-width: 125px;
+    }
+
+    .nav-logo-img {
+        max-height: 34px;
+        max-width: 120px;
+    }
+
+    .nav-actions {
+        gap: 8px;
+    }
+
+    .theme-toggle-btn, .cart-icon-btn, .panel-link-btn, .mobile-menu-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 1rem;
+    }
+
+    .cart-badge {
+        top: -3px;
+        right: -3px;
+        min-width: 18px;
+        height: 18px;
+        font-size: 0.68rem;
+    }
+
+    .nav-links {
+        top: 54px;
+        max-height: calc(100vh - 54px);
+        padding: 16px 18px;
+    }
+}
+
+/* Pantallas Extra Pequeñas (<= 360px, ej. iPhone SE 1st gen o Android pequeños) */
+@media (max-width: 360px) {
+    .navbar {
+        padding: 6px 8px;
+    }
+
+    .nav-brand {
+        max-width: 105px;
+    }
+
+    .nav-logo-img {
+        max-height: 30px;
+        max-width: 100px;
+    }
+
+    .nav-actions {
+        gap: 6px;
+    }
+
+    .theme-toggle-btn, .cart-icon-btn, .panel-link-btn, .mobile-menu-btn {
+        width: 35px;
+        height: 35px;
+        font-size: 0.92rem;
+    }
+
+    .cart-badge {
+        top: -3px;
+        right: -3px;
+        min-width: 16px;
+        height: 16px;
+        font-size: 0.65rem;
+    }
+}

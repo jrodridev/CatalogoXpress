@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal de Ventas | CatálogoXpress</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/img/sistema/logo.svg">
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/panel.css">
+    <script src="/assets/js/config.js"></script>
+</head>
+<body class="panel-body">
+
+    <!-- Header Panel -->
+    <header class="panel-header">
+        <div class="panel-header-inner">
+            <div class="panel-brand-box">
+                <a href="/">
+                    <img src="/assets/img/sistema/logo.svg" alt="CatálogoXpress" class="dynamic-logo">
+                </a>
+                <div>
+                    <span class="panel-title-text dynamic-business-name"></span>
+                    <span class="badge" id="user-role-badge" style="margin-left: 8px;"></span>
+                </div>
+            </div>
+
+            <!-- Navegación entre Módulos -->
+            <nav class="panel-nav-tabs">
+                <a href="/panel/superadmin" class="panel-tab-btn" id="tab-superadmin" style="display:none;"><i class="fas fa-users-cog"></i> Usuarios</a>
+                <a href="/panel/admin" class="panel-tab-btn" id="tab-admin" style="display:none;"><i class="fas fa-palette"></i> Apariencia &amp; Info</a>
+                <a href="/panel/gerente" class="panel-tab-btn" id="tab-gerente" style="display:none;"><i class="fas fa-boxes"></i> Inventario</a>
+                <a href="/panel/vendedor" class="panel-tab-btn active" id="tab-vendedor"><i class="fas fa-cash-register"></i> Terminal Ventas</a>
+                <a href="/panel/reportes" class="panel-tab-btn" id="tab-reportes" style="display:none;"><i class="fas fa-chart-line"></i> Reportes</a>
+            </nav>
+
+            <div class="panel-user-box">
+                <button class="theme-toggle-btn" id="theme-btn" title="Modo Día/Noche">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="user-badge-role">
+                    <i class="fas fa-user-circle"></i> <span id="current-user-name">Vendedor</span>
+                </div>
+                <button class="btn btn-outline" style="padding: 8px 14px; font-size: 0.85rem;" onclick="ProfileManager.openModal()" title="Editar Mi Perfil o Cambiar Contraseña">
+                    <i class="fas fa-key"></i> Mi Perfil
+                </button>
+                <button class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="panel-main">
+        <!-- BOTÓN RÁPIDO Y DESTACADO: COBRAR CON QR -->
+        <button class="btn-quick-charge-qr" onclick="openQrPaymentModal()">
+            <i class="fas fa-qrcode" style="font-size: 1.8rem;"></i>
+            <span>¡COBRAR CON QR AHORA! (Pantalla Completa)</span>
+        </button>
+
+        <!-- KPIs Resumen de Ventas de Hoy -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon success"><i class="fas fa-receipt"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpi-sales-count">0</div>
+                    <div class="kpi-label">Mis Ventas Hoy</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon primary"><i class="fas fa-coins"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpi-sales-total">0.00 Bs</div>
+                    <div class="kpi-label">Total Cobrado Hoy</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon warning"><i class="fas fa-box-open"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpi-active-items">0</div>
+                    <div class="kpi-label">Productos Disponibles</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="seller-terminal-grid">
+            <!-- Formulario de Registro de Venta -->
+            <div class="panel-card">
+                <h2 class="panel-card-title"><i class="fas fa-cash-register"></i> Registrar Venta Directa</h2>
+                <p style="color:var(--color-text-muted); font-size:0.85rem; margin-bottom:18px;">
+                    Al confirmar la venta, el sistema descontará automáticamente el stock del inventario.
+                </p>
+
+                <form id="sale-form">
+                    <div class="form-group">
+                        <label class="form-label" for="sale-product-select">Seleccionar Producto *</label>
+                        <select id="sale-product-select" class="form-control" required onchange="updateSaleCalculations()">
+                            <option value="">Selecciona un producto del catálogo...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="sale-qty">Cantidad *</label>
+                            <input type="number" id="sale-qty" class="form-control" min="1" value="1" required onchange="updateSaleCalculations()" oninput="updateSaleCalculations()">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="sale-method">Método de Pago *</label>
+                            <select id="sale-method" class="form-control">
+                                <option value="QR / Transferencia" selected>📱 QR / Transferencia Bancaria</option>
+                                <option value="Efectivo">💵 Pago en Efectivo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="sale-client">Nombre del Cliente (Opcional)</label>
+                        <input type="text" id="sale-client" class="form-control" placeholder="Ej. Juan Pérez">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="sale-notes">Notas / Observaciones</label>
+                        <input type="text" id="sale-notes" class="form-control" placeholder="Ej. Cliente frecuente, entrega inmediata, etc.">
+                    </div>
+
+                    <!-- Cuadro de Total a Cobrar -->
+                    <div style="background: rgba(240, 163, 168, 0.15); border-radius: var(--radius-md); padding: 18px; margin: 20px 0; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 700; font-size: 1.1rem;">Total a Cobrar:</span>
+                        <span id="sale-total-display" style="font-size: 1.8rem; font-weight: 800; color: var(--color-primary);">0.00 Bs</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="btn-confirm-sale" style="width: 100%; padding: 16px; font-size: 1.15rem;">
+                        <i class="fas fa-check-circle"></i> Confirmar Venta &amp; Descontar Stock
+                    </button>
+                </form>
+            </div>
+
+            <!-- Historial de Ventas del Vendedor -->
+            <div class="panel-card">
+                <div class="panel-card-title">
+                    <span><i class="fas fa-history"></i> Historial Reciente de Ventas</span>
+                    <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;" onclick="loadSalesHistory()">
+                        <i class="fas fa-sync-alt"></i> Actualizar
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Producto / Detalle</th>
+                                <th>Cant.</th>
+                                <th>Total</th>
+                                <th>Método</th>
+                                <th>Hora</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-history-tbody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 30px;">
+                                    <i class="fas fa-spinner fa-spin"></i> Cargando historial...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL RESPONSIVO A PANTALLA COMPLETA PARA COBRAR CON QR -->
+    <div class="modal-overlay" id="qr-payment-modal">
+        <div class="qr-modal-content">
+            <button class="modal-close-btn" onclick="closeQrPaymentModal()"><i class="fas fa-times"></i></button>
+            
+            <h3 style="font-size: 1.4rem; color: var(--color-heading); margin-bottom: 4px;" class="dynamic-business-name"></h3>
+            <p style="color: var(--color-text-muted); font-size: 0.9rem;">Escanea el código QR desde tu app bancaria</p>
+
+            <!-- Imagen del QR inyectada desde la base de datos (configuracion.qr_pago_url) -->
+            <img id="modal-qr-image" class="dynamic-qr qr-display-img" src="/assets/img/sistema/qr_pago.svg" alt="Código QR de Cobro"
+                 onerror="this.onerror=null;this.src='/assets/img/sistema/qr_pago.svg';">
+
+            <!-- Monto sugerido si hay una venta activa -->
+            <div id="modal-amount-box" style="margin-bottom: 16px;">
+                <span style="font-size: 0.9rem; color: var(--color-text-muted);">Monto a transferir:</span>
+                <div id="modal-qr-amount" style="font-size: 2rem; font-weight: 800; color: var(--color-primary);">--</div>
+            </div>
+
+            <div style="background: #FFF8EE; border-radius: 12px; padding: 12px; margin-bottom: 20px; font-size: 0.85rem; color: #5C3A21;">
+                <i class="fas fa-info-circle"></i> <b>Instrucción:</b> Muestra esta pantalla al cliente o comparte la imagen. Una vez confirmada la transferencia en tu teléfono, haz clic en "Confirmar Venta".
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%;" onclick="copyPaymentData()">
+                <i class="fas fa-copy"></i> Copiar Datos Bancarios
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/notification.js"></script>
+    <script src="/assets/js/profile.js"></script>
+
+    <script>
+        let catalogProducts = [];
+
+        // Validar sesión de vendedor
+        async function checkVendedorAuth() {
+            AppConfig.applyCachedUserPermissions();
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/auth/validar-sesion`);
+                const data = await res.json();
+
+                if (!data.authenticated) {
+                    window.location.href = '/panel/login';
+                    return false;
+                }
+
+                localStorage.setItem('catalogoxpress_user', JSON.stringify(data.user));
+                localStorage.setItem('usuario', JSON.stringify(data.user));
+                AppConfig.applyUserPermissions(data.user);
+                return true;
+            } catch (err) {
+                console.error(err);
+                return false;
+            }
+        }
+
+        // Cargar productos en el selector de ventas
+        async function loadProductsForSale() {
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await fetch(`${apiBase}/productos`);
+                const json = await res.json();
+
+                if (json.success && Array.isArray(json.data)) {
+                    catalogProducts = json.data;
+                    const select = document.getElementById('sale-product-select');
+                    const currency = window.businessCurrency || 'Bs';
+
+                    select.innerHTML = '<option value="">Selecciona un producto del catálogo...</option>' + 
+                        catalogProducts.map(p => {
+                            const isOut = p.stock <= 0;
+                            const stockText = isOut ? '(AGOTADO)' : `(Stock: ${p.stock} uds)`;
+                            return `<option value="${p.id}" ${isOut ? 'disabled' : ''}>
+                                ${p.nombre} - ${parseFloat(p.precio).toFixed(2)} ${currency} ${stockText}
+                            </option>`;
+                        }).join('');
+
+                    document.getElementById('kpi-active-items').textContent = catalogProducts.filter(p => p.stock > 0).length;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Cargar historial de ventas de hoy
+        async function loadSalesHistory() {
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/ventas?hoy=1`);
+                const json = await res.json();
+
+                if (json.success) {
+                    const currency = window.businessCurrency || 'Bs';
+                    document.getElementById('kpi-sales-count').textContent = json.hoy.total_transacciones;
+                    document.getElementById('kpi-sales-total').textContent = `${parseFloat(json.hoy.monto_acumulado).toFixed(2)} ${currency}`;
+
+                    const tbody = document.getElementById('sales-history-tbody');
+                    if (json.data.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 25px;">No hay ventas registradas hoy.</td></tr>`;
+                        return;
+                    }
+
+                    tbody.innerHTML = json.data.map(v => {
+                        const time = v.fecha ? v.fecha.split(' ')[1] : '';
+                        return `
+                            <tr>
+                                <td>#${v.id}</td>
+                                <td><strong>${v.producto_nombre || 'Venta'}</strong></td>
+                                <td><span class="badge badge-info">${v.cantidad} uds</span></td>
+                                <td><strong>${parseFloat(v.total).toFixed(2)} ${currency}</strong></td>
+                                <td><span class="badge badge-success">${v.metodo_pago}</span></td>
+                                <td><small style="color:var(--color-text-muted);">${time || 'Hoy'}</small></td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Cálculo dinámico de subtotal en la venta
+        function updateSaleCalculations() {
+            const prodId = parseInt(document.getElementById('sale-product-select').value);
+            const qty = parseInt(document.getElementById('sale-qty').value) || 1;
+            const currency = window.businessCurrency || 'Bs';
+
+            const prod = catalogProducts.find(p => p.id === prodId);
+            if (prod) {
+                const total = prod.precio * qty;
+                document.getElementById('sale-total-display').textContent = `${total.toFixed(2)} ${currency}`;
+                document.getElementById('modal-qr-amount').textContent = `${total.toFixed(2)} ${currency}`;
+            } else {
+                document.getElementById('sale-total-display').textContent = `0.00 ${currency}`;
+                document.getElementById('modal-qr-amount').textContent = `--`;
+            }
+        }
+
+        // FLUJO DEL QR: Modal a pantalla completa
+        function getResolvedQrUrl() {
+            let qr = AppConfig.data?.qr_pago_url;
+            if (!qr) {
+                try {
+                    const cached = JSON.parse(localStorage.getItem('catalogoxpress_config') || '{}');
+                    qr = cached.qr_pago_url;
+                } catch (e) {}
+            }
+            if (!qr) qr = '/assets/img/sistema/qr_pago.svg';
+            if (!qr.startsWith('/') && !qr.startsWith('http')) {
+                qr = `/${qr}`;
+            }
+            return qr;
+        }
+
+        function openQrPaymentModal() {
+            const qrUrl = getResolvedQrUrl();
+            const modalImg = document.getElementById('modal-qr-image');
+            if (modalImg) {
+                modalImg.onerror = function() {
+                    if (!this.dataset.fallbackTried) {
+                        this.dataset.fallbackTried = 'true';
+                        this.src = '/assets/img/sistema/qr_pago.svg';
+                    }
+                };
+                modalImg.src = qrUrl;
+            }
+            updateSaleCalculations();
+            qrModal.classList.add('active');
+        }
+
+        function closeQrPaymentModal() {
+            qrModal.classList.remove('active');
+        }
+
+        function copyPaymentData() {
+            const bName = window.businessName || 'CatálogoXpress';
+            const text = `*DATOS PARA PAGO QR / TRANSFERENCIA - ${bName}*\nBanco: Banco Unión\nCuenta: 10000029384812\nTitular: ${bName}\nCI/NIT: 7361223019`;
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification("¡Datos bancarios copiados al portapapeles!", "success");
+            });
+        }
+
+        // Registrar Venta con Descuento Automático de Stock
+        document.getElementById('sale-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const prodId = parseInt(document.getElementById('sale-product-select').value);
+            const qty = parseInt(document.getElementById('sale-qty').value) || 1;
+            const method = document.getElementById('sale-method').value;
+            const client = document.getElementById('sale-client').value.trim();
+            const notes = document.getElementById('sale-notes').value.trim();
+
+            if (!prodId) {
+                showNotification("Por favor selecciona un producto.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('btn-confirm-sale');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registrando venta y descontando stock...';
+
+            const payload = {
+                producto_id: prodId,
+                cantidad: qty,
+                metodo_pago: method,
+                cliente_nombre: client,
+                notas: notes
+            };
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/ventas`, {
+                    method: 'POST',
+                    body: payload
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification("✓ ¡Venta registrada con éxito y stock descontado!", "success");
+                    // Limpiar formulario
+                    document.getElementById('sale-qty').value = 1;
+                    document.getElementById('sale-client').value = '';
+                    document.getElementById('sale-notes').value = '';
+                    updateSaleCalculations();
+
+                    // Recargar datos
+                    loadProductsForSale();
+                    loadSalesHistory();
+                } else {
+                    showNotification(json.error || "No se pudo registrar la venta.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification("Error de red con el servidor backend.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check-circle"></i> Confirmar Venta &amp; Descontar Stock';
+            }
+        });
+
+        async function logout() {
+            await AppConfig.logout();
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const ok = await checkVendedorAuth();
+            if (ok) {
+                loadProductsForSale();
+                loadSalesHistory();
+                const initialQr = getResolvedQrUrl();
+                const modalImg = document.getElementById('modal-qr-image');
+                if (modalImg && initialQr) {
+                    modalImg.src = initialQr;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

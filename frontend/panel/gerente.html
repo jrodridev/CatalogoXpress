@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario &amp; Productos | CatálogoXpress</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/img/sistema/logo.svg">
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/panel.css">
+    <script src="/assets/js/config.js"></script>
+</head>
+<body class="panel-body">
+
+    <!-- Header Panel -->
+    <header class="panel-header">
+        <div class="panel-header-inner">
+            <div class="panel-brand-box">
+                <a href="/">
+                    <img src="/assets/img/sistema/logo.svg" alt="CatálogoXpress" class="dynamic-logo">
+                </a>
+                <div>
+                    <span class="panel-title-text dynamic-business-name"></span>
+                    <span class="badge" id="user-role-badge" style="margin-left: 8px;"></span>
+                </div>
+            </div>
+
+            <!-- Navegación entre Módulos -->
+            <nav class="panel-nav-tabs">
+                <a href="/panel/superadmin" class="panel-tab-btn" id="tab-superadmin" style="display:none;"><i class="fas fa-users-cog"></i> Usuarios</a>
+                <a href="/panel/admin" class="panel-tab-btn" id="tab-admin" style="display:none;"><i class="fas fa-palette"></i> Apariencia &amp; Info</a>
+                <a href="/panel/gerente" class="panel-tab-btn active" id="tab-gerente"><i class="fas fa-boxes"></i> Inventario</a>
+                <a href="/panel/vendedor" class="panel-tab-btn" id="tab-vendedor"><i class="fas fa-cash-register"></i> Terminal Ventas</a>
+                <a href="/panel/reportes" class="panel-tab-btn" id="tab-reportes"><i class="fas fa-chart-line"></i> Reportes</a>
+            </nav>
+
+            <div class="panel-user-box">
+                <button class="theme-toggle-btn" id="theme-btn" title="Modo Día/Noche">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="user-badge-role">
+                    <i class="fas fa-user-tag"></i> <span id="current-user-name">Gerente</span>
+                </div>
+                <button class="btn btn-outline" style="padding: 8px 14px; font-size: 0.85rem;" onclick="ProfileManager.openModal()" title="Editar Mi Perfil o Cambiar Contraseña">
+                    <i class="fas fa-key"></i> Mi Perfil
+                </button>
+                <button class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="panel-main">
+        <div class="panel-heading-row">
+            <div>
+                <h1 class="panel-page-title">Gestión de Inventario &amp; Stock</h1>
+                <p style="color: var(--color-text-muted);">
+                    Agrega stock para activar productos en la tienda pública. Si el stock llega a 0, se mostrará "Agotado".
+                </p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <button class="btn btn-outline" onclick="openCategoriesModal()" title="Gestionar Categorías">
+                    <i class="fas fa-tags"></i> Gestionar Categorías
+                </button>
+                <button class="btn btn-primary" onclick="openCreateProductModal()">
+                    <i class="fas fa-plus-circle"></i> Nuevo Producto
+                </button>
+            </div>
+        </div>
+
+        <!-- KPIs Inventario -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon primary"><i class="fas fa-cubes"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpi-total-prods">0</div>
+                    <div class="kpi-label">Total Productos</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon success"><i class="fas fa-check-circle"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpi-active-prods">0</div>
+                    <div class="kpi-label">Productos Activos</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon warning"><i class="fas fa-exclamation-triangle"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpi-low-stock">0</div>
+                    <div class="kpi-label">Bajo Stock (&le; 5 uds)</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon info" style="color:#FF5A5F; background:rgba(255,90,95,0.15);"><i class="fas fa-ban"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpi-out-stock">0</div>
+                    <div class="kpi-label">Productos Agotados</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Productos -->
+        <div class="panel-card">
+            <div class="panel-card-title">
+                <span>Catálogo de Productos</span>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="text" id="prod-search" class="form-control" placeholder="Buscar producto..." style="max-width: 250px; font-size: 0.85rem; padding: 8px 14px;">
+                    <select id="filter-category" class="form-control" style="max-width: 180px; font-size: 0.85rem; padding: 8px 12px;">
+                        <option value="">Todas las Categorías</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Foto</th>
+                            <th>Nombre &amp; Descripción</th>
+                            <th>Categoría</th>
+                            <th>Precio</th>
+                            <th>Stock Disponible</th>
+                            <th>Estado</th>
+                            <th style="text-align: right;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-table-body">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px;">
+                                <i class="fas fa-spinner fa-spin" style="color: var(--color-primary); font-size: 1.5rem;"></i> Cargando inventario...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Crear / Editar Producto -->
+    <div class="modal-overlay" id="product-modal">
+        <div class="generic-modal-content">
+            <button class="modal-close-btn" onclick="closeProductModal()"><i class="fas fa-times"></i></button>
+            <h2 id="modal-product-title" style="margin-bottom: 20px;">Nuevo Producto</h2>
+
+            <form id="product-form">
+                <input type="hidden" id="form-prod-id" value="">
+
+                <div class="form-group">
+                    <label class="form-label" for="form-prod-nombre">Nombre del Producto *</label>
+                    <input type="text" id="form-prod-nombre" class="form-control" placeholder="Ej. Cámara de Seguridad IP / Router Wi-Fi 6" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="form-prod-desc">Descripción</label>
+                    <textarea id="form-prod-desc" class="form-control" rows="2" placeholder="Especificaciones, modelo, color, características incluidas..."></textarea>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <label class="form-label" for="form-prod-cat" style="margin-bottom: 0;">Categoría *</label>
+                            <button type="button" onclick="openCategoriesModal()" class="category-manage-link" style="background: none; border: none; color: var(--color-primary); cursor: pointer; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                <i class="fas fa-tags"></i> Gestionar Categorías
+                            </button>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <select id="form-prod-cat" class="form-control" required style="flex-grow: 1;" onchange="handleCategorySelectChange(this)">
+                                <option value="" disabled selected>-- Selecciona categoría --</option>
+                            </select>
+                            <button type="button" class="btn btn-outline" onclick="quickCreateCategoryPrompt()" title="Crear nueva categoría" style="padding: 0 14px; flex-shrink: 0; font-size: 0.85rem; font-weight: 700;">
+                                <i class="fas fa-plus"></i> Nueva
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="form-prod-precio">Precio Unitario (Bs) *</label>
+                        <input type="number" id="form-prod-precio" class="form-control" step="0.50" min="0" placeholder="150.00" required>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="form-prod-stock">Stock Disponible *</label>
+                        <input type="number" id="form-prod-stock" class="form-control" min="0" placeholder="10" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="form-prod-estado">Estado</label>
+                        <select id="form-prod-estado" class="form-control">
+                            <option value="Activo" selected>Activo (Visible en Catálogo)</option>
+                            <option value="Inactivo">Inactivo (Oculto)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Foto del Producto -->
+                <div class="form-group">
+                    <label class="form-label">Foto del Producto</label>
+                    <div class="product-upload-wrapper">
+                        <div class="product-preview-thumb-box">
+                            <img id="form-prod-preview" src="/assets/img/sistema/default_product.svg" alt="Preview" 
+                                 onerror="this.onerror=null;this.src='/assets/img/sistema/default_product.svg';">
+                        </div>
+                        <div style="flex-grow: 1;">
+                            <div class="custom-file-upload-btn">
+                                <input type="file" id="form-prod-file" accept="image/*" onchange="uploadProductImage(this)">
+                                <label for="form-prod-file" class="btn btn-outline" style="cursor: pointer; width: 100%; display: flex; justify-content: center; gap: 8px; font-size: 0.88rem; padding: 10px 14px;">
+                                    <i class="fas fa-camera"></i> <span id="form-prod-file-label">Seleccionar imagen...</span>
+                                </label>
+                            </div>
+                            <input type="hidden" id="form-prod-img-url" value="">
+                            <small style="color:var(--color-text-muted); font-size: 0.8rem; margin-top: 6px; display: block;">Formatos recomendados: WEBP, PNG o JPG (máx. 5MB).</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+                    <button type="button" class="btn btn-outline" onclick="closeProductModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-prod">
+                        <i class="fas fa-save"></i> Guardar Producto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Gestión de Categorías -->
+    <div class="modal-overlay" id="categories-modal">
+        <div class="generic-modal-content" style="max-width: 500px;">
+            <button class="modal-close-btn" onclick="closeCategoriesModal()"><i class="fas fa-times"></i></button>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                <div class="modal-icon-badge"><i class="fas fa-tags"></i></div>
+                <div>
+                    <h2 style="margin: 0; font-size: 1.35rem; font-weight: 800;">Gestión de Categorías</h2>
+                    <p style="color: var(--color-text-muted); font-size: 0.82rem; margin: 0;">Organiza y añade categorías a tu catálogo</p>
+                </div>
+            </div>
+
+            <!-- Crear Categoría Form -->
+            <form id="category-create-form" onsubmit="handleCreateCategory(event)" style="margin: 20px 0;">
+                <label class="form-label" for="new-cat-name">Nombre de la Nueva Categoría *</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="new-cat-name" class="form-control" placeholder="Ej. Audífonos, Ropa, Celulares..." required maxlength="60">
+                    <button type="submit" class="btn btn-primary" id="btn-create-cat" style="flex-shrink: 0; padding: 12px 18px;">
+                        <i class="fas fa-plus"></i> Crear
+                    </button>
+                </div>
+            </form>
+
+            <!-- Lista de categorías existentes -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span style="font-weight: 700; font-size: 0.9rem;">Categorías Existentes</span>
+                <span id="cat-count-badge" class="badge badge-info">0 categorías</span>
+            </div>
+
+            <div id="categories-list-container" class="categories-list-container">
+                <div style="text-align: center; padding: 25px; color: var(--color-text-muted);">
+                    <i class="fas fa-spinner fa-spin"></i> Cargando categorías...
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--color-glass-border);">
+                <button type="button" class="btn btn-outline" onclick="closeCategoriesModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/notification.js"></script>
+    <script src="/assets/js/profile.js"></script>
+
+    <script>
+        let allProducts = [];
+        let allCategories = [];
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatImgUrl(url) {
+            if (!url) return '/assets/img/sistema/default_product.svg';
+            if (url.startsWith('http://') || url.startsWith('https://')) return url;
+            if (url.startsWith('/')) return url;
+            return '/' + url;
+        }
+
+        // Validar sesión
+        async function checkGerenteAuth() {
+            AppConfig.applyCachedUserPermissions();
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/auth/validar-sesion`);
+                const data = await res.json();
+
+                if (!data.authenticated || !['superadmin', 'admin', 'gerente'].includes(data.user.rol)) {
+                    showNotification("Acceso restringido para Gerentes e Inventario.", "error");
+                    setTimeout(() => { window.location.href = '/panel/login'; }, 1000);
+                    return false;
+                }
+
+                localStorage.setItem('catalogoxpress_user', JSON.stringify(data.user));
+                localStorage.setItem('usuario', JSON.stringify(data.user));
+                AppConfig.applyUserPermissions(data.user);
+                return true;
+            } catch (err) {
+                console.error(err);
+                return false;
+            }
+        }
+
+        // Cargar Categorías desde API
+        async function loadCategories() {
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/categorias`);
+                const json = await res.json();
+
+                if (json.success && Array.isArray(json.data)) {
+                    allCategories = json.data;
+                    populateCategoryDropdowns();
+                    renderCategoriesManagerList();
+                }
+            } catch (err) {
+                console.error("Error al cargar categorías:", err);
+            }
+        }
+
+        function populateCategoryDropdowns(selectedCategory = '') {
+            // 1. Selector filtro de la tabla
+            const filterSelect = document.getElementById('filter-category');
+            if (filterSelect) {
+                const currentVal = filterSelect.value;
+                filterSelect.innerHTML = '<option value="">Todas las Categorías</option>' + 
+                    allCategories.map(c => `<option value="${escapeHtml(c.nombre)}">${escapeHtml(c.nombre)} (${c.total_productos || 0})</option>`).join('');
+                if (currentVal) filterSelect.value = currentVal;
+            }
+
+            // 2. Selector en el modal de Crear/Editar Producto
+            const prodCatSelect = document.getElementById('form-prod-cat');
+            if (prodCatSelect) {
+                let optionsHtml = '<option value="" disabled selected>-- Selecciona categoría --</option>';
+                optionsHtml += allCategories.map(c => `<option value="${escapeHtml(c.nombre)}">${escapeHtml(c.nombre)}</option>`).join('');
+                optionsHtml += '<option value="__NEW__" style="font-weight: 700; color: var(--color-primary);">➕ + Crear nueva categoría...</option>';
+                prodCatSelect.innerHTML = optionsHtml;
+                if (selectedCategory) {
+                    prodCatSelect.value = selectedCategory;
+                }
+            }
+        }
+
+        function handleCategorySelectChange(selectEl) {
+            if (selectEl.value === '__NEW__') {
+                quickCreateCategoryPrompt();
+            }
+        }
+
+        // Creación rápida de categoría con prompt
+        async function quickCreateCategoryPrompt() {
+            const name = prompt("Escribe el nombre de la nueva categoría (ej. Audífonos, Ropa, Celulares, Galletas):");
+            if (!name || !name.trim()) {
+                const catSelect = document.getElementById('form-prod-cat');
+                if (catSelect && catSelect.value === '__NEW__') catSelect.value = '';
+                return;
+            }
+
+            const cleanName = name.trim();
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/categorias`, {
+                    method: 'POST',
+                    body: { nombre: cleanName }
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification(`✓ Categoría "${cleanName}" creada con éxito.`, "success");
+                    await loadCategories();
+                    populateCategoryDropdowns(cleanName);
+                } else {
+                    showNotification(json.error || "No se pudo crear la categoría.", "error");
+                    if (json.data && json.data.nombre) {
+                        populateCategoryDropdowns(json.data.nombre);
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification("Error de conexión al crear categoría.", "error");
+            }
+        }
+
+        // Modal de Gestión de Categorías
+        const catModal = document.getElementById('categories-modal');
+        function openCategoriesModal() {
+            renderCategoriesManagerList();
+            catModal.classList.add('active');
+            setTimeout(() => {
+                const input = document.getElementById('new-cat-name');
+                if (input) input.focus();
+            }, 100);
+        }
+
+        function closeCategoriesModal() {
+            catModal.classList.remove('active');
+            document.getElementById('new-cat-name').value = '';
+        }
+
+        function renderCategoriesManagerList() {
+            const container = document.getElementById('categories-list-container');
+            const badge = document.getElementById('cat-count-badge');
+            if (badge) badge.textContent = `${allCategories.length} categorías`;
+
+            if (!container) return;
+
+            if (allCategories.length === 0) {
+                container.innerHTML = `<div style="text-align: center; padding: 25px; color: var(--color-text-muted);">No hay categorías creadas aún.</div>`;
+                return;
+            }
+
+            container.innerHTML = allCategories.map(c => `
+                <div class="category-list-item">
+                    <div class="category-item-info">
+                        <i class="fas fa-tag" style="color: var(--color-primary);"></i>
+                        <span>${escapeHtml(c.nombre)}</span>
+                        <span class="badge badge-info" style="font-size: 0.72rem; padding: 2px 8px;">${c.total_productos || 0} prods</span>
+                    </div>
+                    <div class="category-item-actions">
+                        <button type="button" class="btn-icon-action" onclick="renameCategoryPrompt(${c.id}, '${escapeHtml(c.nombre)}')" title="Renombrar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button type="button" class="btn-icon-action danger" onclick="deleteCategory(${c.id}, '${escapeHtml(c.nombre)}')" title="Eliminar">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function handleCreateCategory(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-cat-name');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const btn = document.getElementById('btn-create-cat');
+            btn.disabled = true;
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/categorias`, {
+                    method: 'POST',
+                    body: { nombre: name }
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification(`✓ Categoría "${name}" creada con éxito.`, "success");
+                    input.value = '';
+                    await loadCategories();
+                    populateCategoryDropdowns(name);
+                } else {
+                    showNotification(json.error || "Error al crear la categoría.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification("Error de conexión al servidor.", "error");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function renameCategoryPrompt(id, currentName) {
+            const newName = prompt(`Renombrar categoría "${currentName}":`, currentName);
+            if (!newName || !newName.trim() || newName.trim() === currentName) return;
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/categorias/${id}`, {
+                    method: 'PUT',
+                    body: { nombre: newName.trim() }
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification(`✓ Categoría renombrada a "${newName.trim()}".`, "success");
+                    await loadCategories();
+                    await loadProductsData();
+                } else {
+                    showNotification(json.error || "Error al renombrar categoría.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function deleteCategory(id, name) {
+            if (!confirm(`¿Eliminar la categoría "${name}"? Los productos que la utilicen pasarán a la categoría 'General'.`)) {
+                return;
+            }
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/categorias/${id}`, { method: 'DELETE' });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification(json.message, "success");
+                    await loadCategories();
+                    await loadProductsData();
+                } else {
+                    showNotification(json.error || "Error al eliminar categoría.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadProductsData() {
+            try {
+                const apiBase = AppConfig.getApiBase();
+                // Panel=1 para recibir todos los productos incluidos Inactivos
+                const res = await AppConfig.authFetch(`${apiBase}/productos?panel=1`);
+                const json = await res.json();
+
+                if (json.success && Array.isArray(json.data)) {
+                    allProducts = json.data;
+                    renderProductsTable(allProducts);
+                    updateKpis();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function updateKpis() {
+            document.getElementById('kpi-total-prods').textContent = allProducts.length;
+            const active = allProducts.filter(p => p.estado === 'Activo').length;
+            document.getElementById('kpi-active-prods').textContent = active;
+            const low = allProducts.filter(p => p.stock > 0 && p.stock <= 5).length;
+            document.getElementById('kpi-low-stock').textContent = low;
+            const out = allProducts.filter(p => p.stock <= 0).length;
+            document.getElementById('kpi-out-stock').textContent = out;
+        }
+
+        function renderProductsTable(products) {
+            const tbody = document.getElementById('products-table-body');
+            if (products.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 30px;">No se encontraron productos.</td></tr>`;
+                return;
+            }
+
+            const currency = window.businessCurrency || 'Bs';
+
+            tbody.innerHTML = products.map(p => {
+                const isOutOfStock = p.stock <= 0;
+                const stockBadge = isOutOfStock
+                    ? `<span class="badge badge-danger">Agotado (0)</span>`
+                    : (p.stock <= 5 
+                        ? `<span class="badge badge-warning">${p.stock} uds (Bajo)</span>`
+                        : `<span class="badge badge-success">${p.stock} uds</span>`);
+
+                const statusBadge = p.estado === 'Activo'
+                    ? `<span class="badge badge-success">Activo</span>`
+                    : `<span class="badge badge-danger">Inactivo</span>`;
+
+                const imgSrc = formatImgUrl(p.imagen_url);
+
+                return `
+                    <tr>
+                        <td style="width: 60px;">
+                            <img src="${imgSrc}" alt="${escapeHtml(p.nombre)}" style="width: 50px; height: 50px; border-radius: var(--radius-sm); object-fit: cover;" 
+                                 onerror="this.onerror=null;this.src='/assets/img/sistema/default_product.svg';">
+                        </td>
+                        <td>
+                            <strong>${escapeHtml(p.nombre)}</strong><br>
+                            <small style="color:var(--color-text-muted);">${p.descripcion ? escapeHtml(p.descripcion.substring(0, 50)) + '...' : ''}</small>
+                        </td>
+                        <td><span class="badge badge-info">${escapeHtml(p.categoria || 'General')}</span></td>
+                        <td><strong>${parseFloat(p.precio).toFixed(2)} ${currency}</strong></td>
+                        <td>
+                            <div class="stock-adjust-wrapper">
+                                ${stockBadge}
+                                <div class="stock-stepper">
+                                    <button type="button" class="stock-step-btn" onclick="quickStockAdjust(${p.id}, -1)" title="Reducir stock (-1)">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <button type="button" class="stock-step-btn" onclick="quickStockAdjust(${p.id}, 1)" title="Aumentar stock (+1)">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td style="text-align: right;">
+                            <div class="table-actions" style="justify-content: flex-end;">
+                                <button class="btn-icon-action" onclick="openEditProductModal(${p.id})" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon-action danger" onclick="deleteProduct(${p.id}, '${escapeHtml(p.nombre)}')" title="Eliminar / Inactivar">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Filtro y Búsqueda
+        function applyFilters() {
+            const q = document.getElementById('prod-search').value.toLowerCase().trim();
+            const cat = document.getElementById('filter-category').value;
+            const filtered = allProducts.filter(p => {
+                const matchesSearch = !q || p.nombre.toLowerCase().includes(q) || (p.descripcion && p.descripcion.toLowerCase().includes(q));
+                const matchesCat = !cat || p.categoria === cat;
+                return matchesSearch && matchesCat;
+            });
+            renderProductsTable(filtered);
+        }
+
+        document.getElementById('prod-search').addEventListener('input', applyFilters);
+        document.getElementById('filter-category').addEventListener('change', applyFilters);
+
+        // Ajuste Rápido de Stock (+1 / -1)
+        async function quickStockAdjust(productId, delta) {
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/productos`, {
+                    method: 'PUT',
+                    body: { id: productId, action: 'adjust_stock', delta: delta }
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    const item = allProducts.find(p => p.id === productId);
+                    if (item) item.stock = json.new_stock;
+                    applyFilters();
+                    updateKpis();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Subir foto del producto
+        async function uploadProductImage(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const formData = new FormData();
+            formData.append('imagen', file);
+            formData.append('tipo', 'productos');
+
+            const labelEl = document.getElementById('form-prod-file-label');
+            if (labelEl) labelEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Subiendo imagen...';
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/subir-imagen?tipo=productos`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification("✓ Foto subida correctamente.", "success");
+                    document.getElementById('form-prod-img-url').value = json.url;
+                    document.getElementById('form-prod-preview').src = formatImgUrl(json.url);
+                    if (labelEl) labelEl.innerHTML = `<i class="fas fa-check-circle" style="color: #25D366;"></i> ${escapeHtml(file.name.substring(0, 22))}`;
+                } else {
+                    showNotification(json.error || "Error al subir foto.", "error");
+                    if (labelEl) labelEl.textContent = 'Seleccionar imagen...';
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification("Error de conexión durante la subida.", "error");
+                if (labelEl) labelEl.textContent = 'Seleccionar imagen...';
+            }
+        }
+
+        // Modales
+        const prodModal = document.getElementById('product-modal');
+
+        function openCreateProductModal() {
+            document.getElementById('form-prod-id').value = '';
+            document.getElementById('form-prod-nombre').value = '';
+            document.getElementById('form-prod-desc').value = '';
+            populateCategoryDropdowns('');
+            document.getElementById('form-prod-precio').value = '';
+            document.getElementById('form-prod-stock').value = '10';
+            document.getElementById('form-prod-estado').value = 'Activo';
+            document.getElementById('form-prod-img-url').value = '';
+            document.getElementById('form-prod-preview').src = '/assets/img/sistema/default_product.svg';
+            const labelEl = document.getElementById('form-prod-file-label');
+            if (labelEl) labelEl.textContent = 'Seleccionar imagen...';
+            document.getElementById('form-prod-file').value = '';
+            document.getElementById('modal-product-title').textContent = 'Nuevo Producto';
+            prodModal.classList.add('active');
+        }
+
+        function openEditProductModal(id) {
+            const p = allProducts.find(item => item.id === id);
+            if (!p) return;
+
+            document.getElementById('form-prod-id').value = p.id;
+            document.getElementById('form-prod-nombre').value = p.nombre;
+            document.getElementById('form-prod-desc').value = p.descripcion || '';
+            populateCategoryDropdowns(p.categoria || '');
+            document.getElementById('form-prod-precio').value = p.precio;
+            document.getElementById('form-prod-stock').value = p.stock;
+            document.getElementById('form-prod-estado').value = p.estado;
+            document.getElementById('form-prod-img-url').value = p.imagen_url || '';
+            
+            const imgSrc = formatImgUrl(p.imagen_url);
+            document.getElementById('form-prod-preview').src = imgSrc;
+            const labelEl = document.getElementById('form-prod-file-label');
+            if (labelEl) labelEl.textContent = p.imagen_url ? 'Cambiar imagen...' : 'Seleccionar imagen...';
+            document.getElementById('form-prod-file').value = '';
+
+            document.getElementById('modal-product-title').textContent = `Editar: ${p.nombre}`;
+            prodModal.classList.add('active');
+        }
+
+        function closeProductModal() {
+            prodModal.classList.remove('active');
+        }
+
+        // Guardar Producto
+        document.getElementById('product-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('form-prod-id').value;
+            const catVal = document.getElementById('form-prod-cat').value;
+            if (!catVal || catVal === '__NEW__') {
+                showNotification("Por favor, selecciona o crea una categoría.", "warning");
+                return;
+            }
+
+            const payload = {
+                id: id,
+                nombre:         document.getElementById('form-prod-nombre').value.trim(),
+                descripcion:    document.getElementById('form-prod-desc').value.trim(),
+                categoria:      catVal.trim(),
+                precio:         parseFloat(document.getElementById('form-prod-precio').value),
+                stock:          parseInt(document.getElementById('form-prod-stock').value),
+                tiempo_entrega: '',
+                estado:         document.getElementById('form-prod-estado').value,
+                imagen_url:     document.getElementById('form-prod-img-url').value
+            };
+
+            const isEdit = Boolean(id);
+            const method = isEdit ? 'PUT' : 'POST';
+            const apiBase = AppConfig.getApiBase();
+
+            try {
+                const res = await AppConfig.authFetch(`${apiBase}/productos`, {
+                    method: method,
+                    body: payload
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification(json.message || "Producto guardado con éxito.", "success");
+                    closeProductModal();
+                    await loadCategories();
+                    await loadProductsData();
+                } else {
+                    showNotification(json.error || "Error al guardar producto.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification("Error al conectar con el servidor.", "error");
+            }
+        });
+
+        // Eliminar o inactivar producto
+        async function deleteProduct(id, name) {
+            if (!confirm(`¿Deseas marcar como Inactivo o eliminar el producto "${name}"?`)) {
+                return;
+            }
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/productos/${id}`, { method: 'DELETE' });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification(json.message, "success");
+                    await loadCategories();
+                    await loadProductsData();
+                } else {
+                    showNotification(json.error || "Error al procesar acción.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function logout() {
+            await AppConfig.logout();
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const ok = await checkGerenteAuth();
+            if (ok) {
+                await loadCategories();
+                await loadProductsData();
+            }
+        });
+    </script>
+</body>
+</html>

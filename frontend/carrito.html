@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Carrito | CatálogoXpress</title>
+    <meta name="description" content="Revisa tu pedido y completa tu compra por WhatsApp en CatálogoXpress.">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/sistema/logo.svg">
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS Modulares -->
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/navbar.css">
+    <link rel="stylesheet" href="/assets/css/cart.css">
+    <script src="/assets/js/config.js"></script>
+</head>
+<body>
+
+    <!-- Orbes de luz de fondo -->
+    <div class="bg-orb orb-primary"></div>
+    <div class="bg-orb orb-secondary"></div>
+
+    <!-- Navbar -->
+    <header class="navbar-container">
+        <div class="navbar">
+            <a href="/" class="nav-brand">
+                <img src="/assets/img/sistema/logo.svg" alt="Logo CatálogoXpress" class="nav-logo-img dynamic-logo" id="logo-header">
+                <span class="nav-brand-title dynamic-business-name">Catálogo<span>Xpress</span></span>
+            </a>
+
+            <ul class="nav-links" id="nav-links">
+                <li><a href="/"><i class="fas fa-arrow-left"></i> Volver al Catálogo</a></li>
+                <li><a href="/carrito" class="active"><i class="fas fa-shopping-bag"></i> Mi Pedido</a></li>
+                <li><a href="/contacto"><i class="fas fa-envelope"></i> Contacto</a></li>
+                <li class="mobile-only-drawer-item"><a href="/panel/login"><i class="fas fa-user-shield"></i> Acceso al Personal</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button class="theme-toggle-btn" id="theme-btn" title="Modo Día/Noche">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="/panel/login" class="panel-link-btn" title="Acceso al Panel">
+                    <i class="fas fa-user-shield"></i>
+                </a>
+                <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir Menú">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido del Carrito -->
+    <main class="cart-page-section">
+        <h1 class="cart-header-title">Mi Carrito de Compras</h1>
+        <p class="cart-header-subtitle">Revisa tus productos y finaliza tu pedido directamente por WhatsApp.</p>
+
+        <!-- Estado Carrito Vacío -->
+        <div class="empty-cart-view" id="empty-cart-state" style="display: none;">
+            <i class="fas fa-shopping-basket empty-cart-icon"></i>
+            <h2>Tu carrito está vacío</h2>
+            <p style="color: var(--color-text-muted); margin: 12px 0 24px;">
+                Aún no has agregado artículos a tu pedido. Explora nuestro catálogo y selecciona tus productos favoritos.
+            </p>
+            <a href="/#catalogo" class="btn btn-primary">
+                <i class="fas fa-boxes"></i> Explorar Catálogo
+            </a>
+        </div>
+
+        <!-- Contenedor con Productos -->
+        <div class="cart-layout" id="full-cart-state">
+            <!-- Lista de Productos -->
+            <div class="cart-items-card">
+                <div class="cart-items-header">
+                    <h3><i class="fas fa-shopping-bag"></i> Productos Seleccionados (<span id="cart-items-count">0</span>)</h3>
+                    <button class="btn-clear-cart" onclick="clearCartManual()">
+                        <i class="fas fa-trash-alt"></i> Vaciar Carrito
+                    </button>
+                </div>
+
+                <div id="cart-items-list">
+                    <!-- Inyectado dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Resumen y Datos de Entrega -->
+            <div class="cart-checkout-card">
+                <h3 class="checkout-title">Datos para la Entrega</h3>
+
+                <form id="checkout-form">
+                    <div class="checkout-grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="client-name">Nombre y Apellido *</label>
+                            <input type="text" id="client-name" class="form-control" placeholder="Ej. Carlos Mendoza" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="client-phone">Número de Celular</label>
+                            <input type="tel" id="client-phone" class="form-control" placeholder="Ej. 73612232">
+                        </div>
+                    </div>
+
+                    <div class="checkout-grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="delivery-type">Modalidad de Pedido *</label>
+                            <select id="delivery-type" class="form-control" onchange="handleDeliveryTypeChange()">
+                                <option value="Delivery">🛵 Delivery</option>
+                                <option value="Retiro en Tienda" id="opt-retiro-tienda">🏬 Retiro en Tienda / Sucursal</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="payment-method">Método de Pago *</label>
+                            <select id="payment-method" class="form-control">
+                                <option value="QR">📱 Pago con QR</option>
+                                <option value="Efectivo">💵 Pago en Efectivo</option>
+                                <option value="QR o Efectivo" selected>🔄 QR o Efectivo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="address-field">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 6px;">
+                            <label class="form-label" for="client-address" style="margin-bottom: 0;">Dirección o Punto de Entrega *</label>
+                            <button type="button" class="btn-gps-location" id="btn-gps-get" onclick="requestGpsLocation()" title="Detectar mi ubicación actual con GPS para enviarla al repartidor">
+                                <i class="fas fa-crosshairs"></i> Usar mi Ubicación GPS
+                            </button>
+                        </div>
+                        <div style="position: relative;">
+                            <textarea id="client-address" class="form-control" rows="2" placeholder="Ej. Calle Los Pinos #45 (o pulsa 'Usar mi Ubicación GPS')"></textarea>
+                            <div id="gps-status-badge" style="display: none; margin-top: 4px; font-size: 0.78rem; color: #10B981; font-weight: 600;">
+                                <i class="fas fa-check-circle"></i> Ubicación GPS fijada correctamente para el pedido
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="client-notes">Notas / Especificaciones Extra (Opcional)</label>
+                        <input type="text" id="client-notes" class="form-control" placeholder="Ej. Dejar en portería, horario preferido, etc.">
+                    </div>
+
+                    <!-- Resumen Numérico Compacto -->
+                    <div class="summary-rows">
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span id="summary-subtotal">0.00 Bs</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Método de Pago:</span>
+                            <span style="font-weight: 700; color: #10B981;" id="summary-payment-display">QR o Efectivo</span>
+                        </div>
+                        <div class="summary-row total-row">
+                            <span>Total a Pagar:</span>
+                            <span class="total-amount" id="summary-grand-total">0.00 Bs</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-whatsapp btn-checkout-submit" id="btn-submit-order">
+                        <i class="fab fa-whatsapp"></i> Confirmar Pedido por WhatsApp
+                    </button>
+                    <p class="checkout-guarantee">
+                        <i class="fas fa-shield-alt"></i> Pedido 100% seguro. Compatible con WhatsApp Web y Móvil.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="/assets/js/notification.js"></script>
+    <script src="/assets/js/cart.js"></script>
+    <script src="/assets/js/script.js"></script>
+
+    <script>
+        let capturedGpsUrl = '';
+
+        function handleDeliveryTypeChange() {
+            const deliveryType = document.getElementById('delivery-type').value;
+            const addressField = document.getElementById('address-field');
+            const addressInput = document.getElementById('client-address');
+
+            if (deliveryType === 'Retiro en Tienda') {
+                if (addressField) addressField.style.display = 'none';
+                if (addressInput) addressInput.removeAttribute('required');
+            } else {
+                if (addressField) addressField.style.display = 'block';
+                if (addressInput) addressInput.setAttribute('required', 'required');
+            }
+        }
+
+        function requestGpsLocation() {
+            const btn = document.getElementById('btn-gps-get');
+            const badge = document.getElementById('gps-status-badge');
+            const addr = document.getElementById('client-address');
+
+            if (!navigator.geolocation) {
+                showNotification("Tu navegador no soporta geolocalización GPS.", "warning");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Obteniendo GPS...`;
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude.toFixed(6);
+                    const lng = pos.coords.longitude.toFixed(6);
+                    capturedGpsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+
+                    let currentText = addr.value.trim();
+                    currentText = currentText.replace(/📍 Ubicación GPS: https:\/\/maps\.google\.com\S*/g, '').trim();
+
+                    addr.value = currentText ? `${currentText}\n📍 Ubicación GPS: ${capturedGpsUrl}` : `📍 Ubicación GPS: ${capturedGpsUrl}`;
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fas fa-check"></i> GPS Fijado`;
+                    btn.style.background = 'rgba(16, 185, 129, 0.15)';
+                    btn.style.borderColor = '#10B981';
+                    btn.style.color = '#10B981';
+                    if (badge) badge.style.display = 'block';
+                    showNotification("✓ ¡Ubicación GPS capturada con éxito!", "success");
+                },
+                (err) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fas fa-crosshairs"></i> Usar mi Ubicación GPS`;
+                    let msg = "No se pudo obtener permiso de ubicación. Por favor escribe tu dirección.";
+                    if (err.code === 1) msg = "Permiso de ubicación no concedido en el navegador.";
+                    showNotification(msg, "warning");
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        function renderCartPage() {
+            const cart = CartManager.getCart();
+            const emptyState = document.getElementById('empty-cart-state');
+            const fullState = document.getElementById('full-cart-state');
+            const listContainer = document.getElementById('cart-items-list');
+            const countEl = document.getElementById('cart-items-count');
+            const subtotalEl = document.getElementById('summary-subtotal');
+            const totalEl = document.getElementById('summary-grand-total');
+
+            // Sincronizar retiro en tienda con la presencia de tienda física
+            const optRetiro = document.getElementById('opt-retiro-tienda');
+            if (optRetiro && window.hasPhysicalStore === false) {
+                optRetiro.style.display = 'none';
+                document.getElementById('delivery-type').value = 'Delivery';
+                handleDeliveryTypeChange();
+            }
+
+            if (cart.length === 0) {
+                emptyState.style.display = 'block';
+                fullState.style.display = 'none';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            fullState.style.display = 'grid';
+
+            const currency = window.businessCurrency || 'Bs';
+            let grandTotal = 0;
+            let totalItems = 0;
+
+            listContainer.innerHTML = cart.map((item, index) => {
+                const subtotal = item.precio * item.quantity;
+                grandTotal += subtotal;
+                totalItems += item.quantity;
+
+                let imgUrl = item.imagen_url || '/assets/img/sistema/default_product.svg';
+                if (!imgUrl.startsWith('/') && !imgUrl.startsWith('http')) {
+                    imgUrl = `/${imgUrl}`;
+                }
+
+                return `
+                    <div class="cart-item">
+                        <img src="${imgUrl}" alt="${item.nombre}" class="cart-item-thumb" 
+                             onerror="this.onerror=null;this.src='/assets/img/sistema/default_product.svg';">
+                        <div class="cart-item-info">
+                            <h4 class="cart-item-name">${item.nombre}</h4>
+                            <div class="cart-item-unit-price">${item.precio.toFixed(2)} ${currency} c/u</div>
+                            <div class="cart-item-subtotal">${subtotal.toFixed(2)} ${currency}</div>
+                        </div>
+                        <div class="cart-item-actions">
+                            <div class="qty-control">
+                                <button type="button" class="qty-btn" onclick="CartManager.updateQuantity(${index}, -1); renderCartPage();" title="Disminuir" aria-label="Disminuir cantidad">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <span class="qty-value">${item.quantity}</span>
+                                <button type="button" class="qty-btn" onclick="CartManager.updateQuantity(${index}, 1); renderCartPage();" title="Aumentar" aria-label="Aumentar cantidad">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <button type="button" class="btn-remove-item" onclick="CartManager.removeItem(${index}); renderCartPage();" title="Eliminar producto" aria-label="Eliminar producto">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            countEl.textContent = totalItems;
+            subtotalEl.textContent = `${grandTotal.toFixed(2)} ${currency}`;
+            totalEl.textContent = `${grandTotal.toFixed(2)} ${currency}`;
+        }
+
+        function clearCartManual() {
+            if (confirm("¿Estás seguro de que deseas vaciar todos los productos de tu carrito?")) {
+                CartManager.clearCart();
+                renderCartPage();
+            }
+        }
+
+        // Listener para el formulario de checkout
+        document.getElementById('checkout-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('client-name').value.trim();
+            const phone = document.getElementById('client-phone').value.trim();
+            const deliveryType = document.getElementById('delivery-type').value;
+            const address = document.getElementById('client-address') ? document.getElementById('client-address').value.trim() : '';
+            const notes = document.getElementById('client-notes').value.trim();
+
+            if (!name) {
+                showNotification("Por favor ingresa tu nombre.", "error");
+                return;
+            }
+
+            if (deliveryType === 'Delivery' && !address && !capturedGpsUrl) {
+                showNotification("Por favor ingresa tu dirección o usa el botón de ubicación GPS.", "error");
+                return;
+            }
+
+            const paymentMethod = document.getElementById('payment-method') ? document.getElementById('payment-method').value : 'QR o Efectivo';
+
+            CartManager.sendOrderToWhatsApp({
+                nombre: name,
+                telefono: phone,
+                tipoEntrega: deliveryType,
+                metodoPago: paymentMethod,
+                direccion: address,
+                gpsUrl: capturedGpsUrl,
+                notas: notes
+            });
+
+            setTimeout(() => {
+                renderCartPage();
+            }, 800);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCartPage();
+        });
+    </script>
+</body>
+</html>

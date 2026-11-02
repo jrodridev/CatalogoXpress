@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración &amp; Apariencia | CatálogoXpress</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/img/sistema/logo.svg">
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/panel.css">
+    <script src="/assets/js/config.js"></script>
+</head>
+<body class="panel-body">
+
+    <!-- Header Panel -->
+    <header class="panel-header">
+        <div class="panel-header-inner">
+            <div class="panel-brand-box">
+                <a href="/">
+                    <img src="/assets/img/sistema/logo.svg" alt="CatálogoXpress" class="dynamic-logo">
+                </a>
+                <div>
+                    <span class="panel-title-text dynamic-business-name"></span>
+                    <span class="badge" id="user-role-badge" style="margin-left: 8px;"></span>
+                </div>
+            </div>
+
+            <!-- Navegación entre Módulos -->
+            <nav class="panel-nav-tabs">
+                <a href="/panel/superadmin" class="panel-tab-btn" id="tab-superadmin" style="display:none;"><i class="fas fa-users-cog"></i> Usuarios</a>
+                <a href="/panel/admin" class="panel-tab-btn active" id="tab-admin"><i class="fas fa-palette"></i> Apariencia &amp; Info</a>
+                <a href="/panel/gerente" class="panel-tab-btn" id="tab-gerente"><i class="fas fa-boxes"></i> Inventario</a>
+                <a href="/panel/vendedor" class="panel-tab-btn" id="tab-vendedor"><i class="fas fa-cash-register"></i> Terminal Ventas</a>
+                <a href="/panel/reportes" class="panel-tab-btn" id="tab-reportes"><i class="fas fa-chart-line"></i> Reportes</a>
+            </nav>
+
+            <div class="panel-user-box">
+                <button class="theme-toggle-btn" id="theme-btn" title="Modo Día/Noche">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="user-badge-role">
+                    <i class="fas fa-user-shield"></i> <span id="current-user-name">Admin</span>
+                </div>
+                <button class="btn btn-outline" style="padding: 8px 14px; font-size: 0.85rem;" onclick="ProfileManager.openModal()" title="Editar Mi Perfil o Cambiar Contraseña">
+                    <i class="fas fa-key"></i> Mi Perfil
+                </button>
+                <button class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="panel-main">
+        <div class="panel-heading-row">
+            <div>
+                <h1 class="panel-page-title">Configuración del Negocio &amp; Apariencia</h1>
+                <p style="color: var(--color-text-muted);">
+                    Personaliza el nombre del negocio, colores de marca, ubicación en Google Maps, logo y el QR de cobros.
+                </p>
+            </div>
+            <div>
+                <button type="button" class="btn btn-primary" onclick="submitConfigForm()">
+                    <i class="fas fa-save"></i> Guardar Cambios
+                </button>
+            </div>
+        </div>
+
+        <form id="config-form">
+            <!-- 1. Información General del Negocio -->
+            <div class="panel-card">
+                <h2 class="panel-card-title"><i class="fas fa-store"></i> 1. Identidad del Negocio</h2>
+                
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="cfg-nombre">Nombre del Negocio</label>
+                        <input type="text" id="cfg-nombre" class="form-control" value="" placeholder="">
+                        <small style="color:var(--color-text-muted);">Escribe el nombre comercial de tu marca o empresa.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="cfg-slogan">Slogan o Lema Comercial</label>
+                        <input type="text" id="cfg-slogan" class="form-control" value="" placeholder="">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="cfg-descripcion">Descripción General del Negocio</label>
+                    <textarea id="cfg-descripcion" class="form-control" rows="2" placeholder=""></textarea>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label class="form-label" for="cfg-whatsapp">Número de WhatsApp Oficial</label>
+                        <div style="position: relative;">
+                            <input type="tel" id="cfg-whatsapp" class="form-control" value="" placeholder="" style="padding-left: 38px;">
+                            <i class="fab fa-whatsapp" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #25D366;"></i>
+                        </div>
+                        <small style="color:var(--color-text-muted);">Sin signos '+' ni espacios (ej: 59173612232)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="cfg-telefono">Teléfono Fijo / Alternativo</label>
+                        <input type="text" id="cfg-telefono" class="form-control" value="" placeholder="">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="cfg-email">Email de Contacto</label>
+                        <input type="email" id="cfg-email" class="form-control" value="" placeholder="contacto@minegocio.com">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 14px;">
+                    <label class="form-label" for="cfg-horario">Horarios de Atención al Cliente</label>
+                    <div style="position: relative;">
+                        <input type="text" id="cfg-horario" class="form-control" value="" placeholder="Ej: Lunes a Sábado: 08:30 - 20:30 | Domingos: 09:00 - 15:00" style="padding-left: 38px;">
+                        <i class="fas fa-clock" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--color-primary);"></i>
+                    </div>
+                    <small style="color:var(--color-text-muted);">Especifica los días y horarios en que tu tienda atiende clientes y responde consultas.</small>
+                </div>
+            </div>
+
+            <!-- 2. Ubicación del Negocio & Google Maps -->
+            <div class="panel-card">
+                <h2 class="panel-card-title"><i class="fas fa-map-marked-alt"></i> 2. Ubicación Física &amp; Google Maps</h2>
+                
+                <!-- Selector Tienda Física vs Tienda Virtual -->
+                <div class="form-group" style="background: rgba(37,99,235,0.06); border: 1.5px solid var(--color-primary); padding: 18px 20px; border-radius: var(--radius-lg); margin-bottom: 22px;">
+                    <label class="form-label" style="font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <i class="fas fa-store-alt" style="color: var(--color-primary);"></i> Modalidad del Negocio (Tienda Física vs. Tienda Virtual)
+                    </label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+                        <label id="label-tipo-fisica" style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; background: var(--color-card); border: 2px solid var(--color-primary); border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s;">
+                            <input type="radio" name="cfg-tiene-tienda-fisica" id="cfg-tipo-fisica" value="1" style="margin-top: 4px; accent-color: var(--color-primary);" onchange="togglePhysicalStoreFields(true)">
+                            <div>
+                                <strong style="display: block; font-size: 0.95rem; color: var(--color-heading);"><i class="fas fa-store"></i> Tengo Tienda Física / Sucursal</strong>
+                                <span style="font-size: 0.82rem; color: var(--color-text-muted);">Muestra 'Dónde estamos', mapa interactivo y permite tanto 'Delivery' como 'Retiro en Tienda'.</span>
+                            </div>
+                        </label>
+
+                        <label id="label-tipo-virtual" style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; background: var(--color-card); border: 1.5px solid var(--color-glass-border); border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s;">
+                            <input type="radio" name="cfg-tiene-tienda-fisica" id="cfg-tipo-virtual" value="0" style="margin-top: 4px; accent-color: var(--color-primary);" onchange="togglePhysicalStoreFields(false)">
+                            <div>
+                                <strong style="display: block; font-size: 0.95rem; color: var(--color-heading);"><i class="fas fa-globe"></i> Solo Tienda Virtual / 100% Online</strong>
+                                <span style="font-size: 0.82rem; color: var(--color-text-muted);">No tengo local físico. Oculta el mapa y dirección en la web y configura pedidos solo en modalidad 'Delivery'.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="physical-store-fields-container">
+                    <div class="form-group">
+                        <label class="form-label" for="cfg-direccion">Dirección Física de la Tienda / Sucursal</label>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <input type="text" id="cfg-direccion" class="form-control" style="flex: 1; min-width: 250px;" value="" placeholder="Ej: Av. San Martín #450, Barrio Equipetrol, Santa Cruz">
+                            <button type="button" class="btn btn-outline" style="white-space: nowrap; font-size: 0.85rem;" onclick="generateMapFromAddress()" title="Generar mapa automáticamente a partir de la dirección escrita">
+                                <i class="fas fa-magic"></i> Auto-Generar Mapa
+                            </button>
+                        </div>
+                        <small style="color:var(--color-text-muted);">Ingresa tu dirección y presiona 'Auto-Generar Mapa' para crear el mapa interactivo al instante.</small>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="cfg-ubicacion-url">Enlace Directo de Google Maps (Cómo Llegar)</label>
+                            <input type="text" id="cfg-ubicacion-url" class="form-control" value="" placeholder="https://maps.app.goo.gl/... o https://www.google.com/maps/dir/?api=1&destination=...">
+                            <div style="display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap;">
+                                <small style="color:var(--color-text-muted); flex: 1;">Enlace que se abrirá en Google Maps cuando los clientes presionen 'Cómo Llegar'.</small>
+                                <a id="btn-test-map-url" href="https://www.google.com/maps/dir/?api=1&destination=-17.3731523,-66.1229818" target="_blank" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.78rem; border-radius: var(--radius-full); text-decoration: none;">
+                                    <i class="fas fa-external-link-alt"></i> Probar Enlace
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="cfg-ubicacion-mapa">Código Iframe o Enlace del Mapa</label>
+                            <input type="text" id="cfg-ubicacion-mapa" class="form-control" value="" placeholder="Pega el iframe o enlace directo de Google Maps">
+                            <small style="color:var(--color-text-muted);">Acepta cualquier formato: etiqueta &lt;iframe&gt;, link de compartir o se autogenera con tu dirección.</small>
+                        </div>
+                    </div>
+
+                    <!-- Vista previa del Mapa -->
+                    <div style="margin-top: 14px;">
+                        <label class="form-label">Vista Previa de la Ubicación en Tiempo Real</label>
+                        <div id="map-preview-box" style="height: 260px; background: #EFEFEF; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-glass-border);">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="virtual-store-notice" style="display: none; padding: 20px; background: rgba(16,185,129,0.08); border: 1.5px dashed #10B981; border-radius: var(--radius-md); text-align: center;">
+                    <i class="fas fa-globe-americas" style="font-size: 2rem; color: #10B981; margin-bottom: 8px;"></i>
+                    <h3 style="font-size: 1.1rem; color: var(--color-heading); margin-bottom: 6px;">Modo Tienda 100% Virtual Activo</h3>
+                    <p style="font-size: 0.9rem; color: var(--color-text-muted); max-width: 550px; margin: 0 auto;">
+                        Tu catálogo funcionará enfocado en ventas digitales y envíos por <strong>Delivery</strong>. Las secciones de mapas y direcciones físicas se ocultarán en tu sitio web público.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3. Personalización Visual (Colores) -->
+            <div class="panel-card">
+                <h2 class="panel-card-title"><i class="fas fa-palette"></i> 3. Paleta de Colores Dinámica</h2>
+                
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label class="form-label">Color Primario (Botones, Acentos)</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="cfg-color-primario-picker" class="color-picker-input" value="#2563EB">
+                            <input type="text" id="cfg-color-primario" class="form-control" value="#2563EB" maxlength="7">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Color Secundario (Detalles)</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="cfg-color-secundario-picker" class="color-picker-input" value="#06B6D4">
+                            <input type="text" id="cfg-color-secundario" class="form-control" value="#06B6D4" maxlength="7">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Color Oscuro (Modo Noche)</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="cfg-color-oscuro-picker" class="color-picker-input" value="#0F172A">
+                            <input type="text" id="cfg-color-oscuro" class="form-control" value="#0F172A" maxlength="7">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Subida Segura de Imágenes Clave (Logo & QR) -->
+            <div class="panel-card">
+                <h2 class="panel-card-title"><i class="fas fa-images"></i> 4. Logo &amp; Código QR de Cobros Bancarios</h2>
+                
+                <div class="form-grid-2">
+                    <!-- Logo -->
+                    <div class="form-group">
+                        <label class="form-label">Logo de la Empresa</label>
+                        <div class="image-upload-box" onclick="document.getElementById('file-logo').click()">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--color-primary);"></i>
+                            <p style="margin: 6px 0; font-weight: 600;">Haz clic para subir nuevo Logo</p>
+                            <small style="color: var(--color-text-muted);">Formatos aceptados: PNG, SVG, WEBP, JPG (Máx 5MB)</small>
+                            <img id="preview-logo" class="image-preview-thumb" src="/assets/img/sistema/logo.svg" alt="Preview Logo">
+                            <input type="file" id="file-logo" accept="image/*" style="display:none;" onchange="uploadImage(this, 'sistema', 'cfg-logo-url', 'preview-logo')">
+                        </div>
+                        <input type="hidden" id="cfg-logo-url" value="/assets/img/sistema/logo.svg">
+                    </div>
+
+                    <!-- QR Pagos -->
+                    <div class="form-group">
+                        <label class="form-label">Código QR de Pagos / Transferencia Bancaria</label>
+                        <div class="image-upload-box" onclick="document.getElementById('file-qr').click()">
+                            <i class="fas fa-qrcode" style="font-size: 2rem; color: var(--color-primary);"></i>
+                            <p style="margin: 6px 0; font-weight: 600;">Haz clic para subir nuevo QR Bancario</p>
+                            <small style="color: var(--color-text-muted);">Este QR se mostrará en pantalla completa al presionar 'Cobrar'</small>
+                            <img id="preview-qr" class="image-preview-thumb" src="/assets/img/sistema/qr_pago.svg" alt="Preview QR">
+                            <input type="file" id="file-qr" accept="image/*" style="display:none;" onchange="uploadImage(this, 'sistema', 'cfg-qr-url', 'preview-qr')">
+                        </div>
+                        <input type="hidden" id="cfg-qr-url" value="/assets/img/sistema/qr_pago.svg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Enlaces a Redes Sociales -->
+            <div class="panel-card">
+                <h2 class="panel-card-title"><i class="fas fa-share-nodes"></i> 5. Redes Sociales</h2>
+                
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label class="form-label"><i class="fab fa-facebook" style="color:#1877F2;"></i> Facebook</label>
+                        <input type="url" id="cfg-social-fb" class="form-control" value="" placeholder="">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fab fa-instagram" style="color:#E4405F;"></i> Instagram</label>
+                        <input type="url" id="cfg-social-ig" class="form-control" value="" placeholder="">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fab fa-tiktok"></i> TikTok</label>
+                        <input type="url" id="cfg-social-tk" class="form-control" value="" placeholder="">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Seguridad & Cuenta de Usuario -->
+            <div class="panel-card">
+                <div class="panel-card-title">
+                    <span><i class="fas fa-user-lock"></i> 6. Seguridad &amp; Contraseña del Administrador</span>
+                    <button type="button" class="btn btn-outline" onclick="ProfileManager.openModal()">
+                        <i class="fas fa-edit"></i> Cambiar Datos o Contraseña
+                    </button>
+                </div>
+                <p style="color: var(--color-text-muted); font-size: 0.9rem;">
+                    Mantén tu cuenta protegida. Puedes cambiar tu nombre, tu usuario y actualizar tu contraseña de acceso en cualquier momento.
+                </p>
+            </div>
+
+            <div style="text-align: right; margin-bottom: 50px;">
+                <button type="submit" class="btn btn-primary" style="padding: 16px 36px; font-size: 1.1rem;">
+                    <i class="fas fa-save"></i> Guardar Toda la Configuración
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <!-- Scripts -->
+    <script src="/assets/js/notification.js"></script>
+    <script src="/assets/js/profile.js"></script>
+
+    <script>
+        // Sincronizar selectores de color
+        function bindColorPicker(pickerId, inputId) {
+            const picker = document.getElementById(pickerId);
+            const input = document.getElementById(inputId);
+            picker.addEventListener('input', () => { input.value = picker.value.toUpperCase(); });
+            input.addEventListener('input', () => {
+                if (/^#[0-9A-F]{6}$/i.test(input.value)) {
+                    picker.value = input.value;
+                }
+            });
+        }
+        bindColorPicker('cfg-color-primario-picker', 'cfg-color-primario');
+        bindColorPicker('cfg-color-secundario-picker', 'cfg-color-secundario');
+        bindColorPicker('cfg-color-oscuro-picker', 'cfg-color-oscuro');
+
+        // Vista previa de iframe de mapa
+        document.getElementById('cfg-ubicacion-mapa').addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            const preview = document.getElementById('map-preview-box');
+            if (val.includes('<iframe')) {
+                preview.innerHTML = val;
+            } else if (val.startsWith('http')) {
+                preview.innerHTML = `<iframe src="${val}" style="width:100%;height:100%;border:none;"></iframe>`;
+            }
+        });
+
+        // Validar sesión
+        async function checkAdminAuth() {
+            AppConfig.applyCachedUserPermissions();
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/auth/validar-sesion`);
+                const data = await res.json();
+
+                if (!data.authenticated || !['superadmin', 'admin'].includes(data.user.rol)) {
+                    showNotification("Acceso restringido para Administradores.", "error");
+                    setTimeout(() => { window.location.href = '/panel/login'; }, 1000);
+                    return false;
+                }
+
+                localStorage.setItem('catalogoxpress_user', JSON.stringify(data.user));
+                localStorage.setItem('usuario', JSON.stringify(data.user));
+                AppConfig.applyUserPermissions(data.user);
+                return true;
+            } catch (err) {
+                console.error(err);
+                return false;
+            }
+        }
+
+        // Cargar configuración existente
+        async function loadConfigData() {
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await fetch(`${apiBase}/config`);
+                const json = await res.json();
+
+                if (json.success && json.data) {
+                    const c = json.data;
+                    document.getElementById('cfg-nombre').value = c.nombre_negocio || '';
+                    document.getElementById('cfg-slogan').value = c.slogan || '';
+                    document.getElementById('cfg-descripcion').value = c.descripcion || '';
+                    document.getElementById('cfg-whatsapp').value = c.numero_whatsapp || '';
+                    document.getElementById('cfg-telefono').value = c.telefono || '';
+                    document.getElementById('cfg-email').value = c.email_contacto || '';
+                    document.getElementById('cfg-horario').value = c.horario_atencion || '';
+
+                    // Modalidad Tienda Física vs Virtual
+                    const hasPhysical = c.tiene_tienda_fisica !== 0 && c.tiene_tienda_fisica !== false && c.tiene_tienda_fisica !== '0';
+                    const radioFisica = document.getElementById('cfg-tipo-fisica');
+                    const radioVirtual = document.getElementById('cfg-tipo-virtual');
+                    if (radioFisica && radioVirtual) {
+                        radioFisica.checked = hasPhysical;
+                        radioVirtual.checked = !hasPhysical;
+                        togglePhysicalStoreFields(hasPhysical);
+                    }
+
+                    // Ubicación
+                    document.getElementById('cfg-direccion').value = c.direccion || '';
+                    document.getElementById('cfg-ubicacion-url').value = c.ubicacion_url || '';
+                    document.getElementById('cfg-ubicacion-mapa').value = c.ubicacion_mapa || '';
+
+                    const testBtn = document.getElementById('btn-test-map-url');
+                    if (testBtn) testBtn.href = c.ubicacion_url || '#';
+
+                    updateMapPreview(c.ubicacion_mapa, c.direccion);
+
+                    // Colores
+                    if (c.color_primario) {
+                        document.getElementById('cfg-color-primario').value = c.color_primario;
+                        document.getElementById('cfg-color-primario-picker').value = c.color_primario;
+                    }
+                    if (c.color_secundario) {
+                        document.getElementById('cfg-color-secundario').value = c.color_secundario;
+                        document.getElementById('cfg-color-secundario-picker').value = c.color_secundario;
+                    }
+                    if (c.color_oscuro) {
+                        document.getElementById('cfg-color-oscuro').value = c.color_oscuro;
+                        document.getElementById('cfg-color-oscuro-picker').value = c.color_oscuro;
+                    }
+
+                    // URLs de imágenes (Garantizar ruta raíz)
+                    let fullLogo = c.logo_url || '/assets/img/sistema/logo.svg';
+                    if (!fullLogo.startsWith('/') && !fullLogo.startsWith('http')) fullLogo = `/${fullLogo}`;
+                    document.getElementById('cfg-logo-url').value = fullLogo;
+                    document.getElementById('preview-logo').src = fullLogo;
+
+                    let fullQr = c.qr_pago_url || '/assets/img/sistema/qr_pago.svg';
+                    if (!fullQr.startsWith('/') && !fullQr.startsWith('http')) fullQr = `/${fullQr}`;
+                    document.getElementById('cfg-qr-url').value = fullQr;
+                    document.getElementById('preview-qr').src = fullQr;
+
+                    // Redes
+                    if (c.redes) {
+                        document.getElementById('cfg-social-fb').value = c.redes.facebook || '';
+                        document.getElementById('cfg-social-ig').value = c.redes.instagram || '';
+                        document.getElementById('cfg-social-tk').value = c.redes.tiktok || '';
+                    }
+                }
+            } catch (err) {
+                console.error("Error al cargar config:", err);
+            }
+        }
+
+        // Alternar visualización de campos de Tienda Física vs Tienda Virtual
+        function togglePhysicalStoreFields(isPhysical) {
+            const container = document.getElementById('physical-store-fields-container');
+            const notice = document.getElementById('virtual-store-notice');
+            const lblFisica = document.getElementById('label-tipo-fisica');
+            const lblVirtual = document.getElementById('label-tipo-virtual');
+
+            if (container) container.style.display = isPhysical ? 'block' : 'none';
+            if (notice) notice.style.display = isPhysical ? 'none' : 'block';
+
+            if (lblFisica && lblVirtual) {
+                if (isPhysical) {
+                    lblFisica.style.borderColor = 'var(--color-primary)';
+                    lblFisica.style.background = 'rgba(37,99,235,0.08)';
+                    lblVirtual.style.borderColor = 'var(--color-glass-border)';
+                    lblVirtual.style.background = 'var(--color-card)';
+                } else {
+                    lblVirtual.style.borderColor = '#10B981';
+                    lblVirtual.style.background = 'rgba(16,185,129,0.08)';
+                    lblFisica.style.borderColor = 'var(--color-glass-border)';
+                    lblFisica.style.background = 'var(--color-card)';
+                }
+            }
+        }
+
+        // Aplicar coordenadas y generar iframe con enlace a Google Maps (Cómo Llegar)
+        function applyMapCoords(lat, lon, dir) {
+            const minLon = (lon - 0.015).toFixed(5);
+            const minLat = (lat - 0.010).toFixed(5);
+            const maxLon = (lon + 0.015).toFixed(5);
+            const maxLat = (lat + 0.008).toFixed(5);
+            const embedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${minLon}%2C${minLat}%2C${maxLon}%2C${maxLat}&layer=mapnik&marker=${lat}%2C${lon}`;
+            const iframeCode = `<iframe src="${embedUrl}" style="width:100%;height:100%;min-height:260px;border:0;" allowfullscreen="" loading="lazy"></iframe>`;
+            const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;
+
+            document.getElementById('cfg-ubicacion-mapa').value = iframeCode;
+            const currentUrl = document.getElementById('cfg-ubicacion-url').value.trim();
+            if (!currentUrl || currentUrl.includes('google.com/maps/search/')) {
+                document.getElementById('cfg-ubicacion-url').value = directionsUrl;
+            }
+            const testBtn = document.getElementById('btn-test-map-url');
+            if (testBtn) testBtn.href = document.getElementById('cfg-ubicacion-url').value.trim() || directionsUrl;
+
+            updateMapPreview(iframeCode, dir);
+        }
+
+        // Renderizado interactivo del mapa en tiempo real
+        function updateMapPreview(mapInput, addressInput) {
+            const box = document.getElementById('map-preview-box');
+            if (!box) return;
+            const raw = (mapInput || '').trim();
+            const addr = (addressInput || '').trim();
+
+            if (raw.includes('<iframe')) {
+                box.innerHTML = raw.replace(/<iframe\b([^>]*)>/i, '<iframe $1 style="width:100%;height:100%;min-height:260px;border:0;" allowfullscreen="" loading="lazy">');
+            } else if (raw.startsWith('http') && (raw.includes('openstreetmap.org') || raw.includes('/embed'))) {
+                box.innerHTML = `<iframe src="${raw}" style="width:100%;height:100%;min-height:260px;border:0;" allowfullscreen="" loading="lazy"></iframe>`;
+            } else if (addr) {
+                // Si hay dirección, verificar coordenadas o mostrar mapa interactivo de Pacata / Cochabamba
+                const coordMatch = addr.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+                if (coordMatch) {
+                    applyMapCoords(parseFloat(coordMatch[1]), parseFloat(coordMatch[2]), addr);
+                } else {
+                    const fallbackEmbed = `https://www.openstreetmap.org/export/embed.html?bbox=-66.133%2C-17.383%2C-66.113%2C-17.363&layer=mapnik&marker=-17.3731523%2C-66.1229818`;
+                    box.innerHTML = `<iframe src="${fallbackEmbed}" style="width:100%;height:100%;min-height:260px;border:0;" allowfullscreen="" loading="lazy"></iframe>`;
+                }
+            } else {
+                box.innerHTML = `
+                    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--color-text-muted);text-align:center;padding:20px;">
+                        <i class="fas fa-map-marked-alt" style="font-size:2.5rem;color:var(--color-primary);margin-bottom:10px;opacity:0.7;"></i>
+                        <p style="font-size:0.9rem;">Escribe tu dirección arriba o haz clic en 'Auto-Generar Mapa' para ver la vista previa aquí.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Detectar si el usuario pegó un enlace o coordenadas de Google Maps
+        function handleMapUrlInput(val) {
+            if (!val) return;
+            const str = val.trim();
+            const testBtn = document.getElementById('btn-test-map-url');
+            if (testBtn) testBtn.href = str;
+
+            if (str.includes('<iframe')) {
+                updateMapPreview(str);
+                return;
+            }
+            const m = str.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || str.match(/[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/);
+            if (m) {
+                applyMapCoords(parseFloat(m[1]), parseFloat(m[2]), document.getElementById('cfg-direccion').value.trim());
+                showNotification("✓ Coordenadas de Google Maps reconocidas e integradas.", "success");
+            } else if (str.startsWith('http') && str.includes('openstreetmap.org')) {
+                updateMapPreview(str);
+            }
+        }
+
+        // Generar mapa automáticamente desde la dirección
+        async function generateMapFromAddress() {
+            const dir = document.getElementById('cfg-direccion').value.trim();
+            if (!dir) {
+                showNotification("Por favor escribe primero tu dirección física.", "error");
+                document.getElementById('cfg-direccion').focus();
+                return;
+            }
+
+            showNotification("Buscando ubicación en el mapa...", "info");
+
+            const coordMatch = dir.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+            if (coordMatch) {
+                applyMapCoords(parseFloat(coordMatch[1]), parseFloat(coordMatch[2]), dir);
+                showNotification("✓ Coordenadas fijadas y mapa generado.", "success");
+                return;
+            }
+
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(dir)}&format=json&limit=1`);
+                const data = await res.json();
+                if (data && data.length > 0) {
+                    const lat = parseFloat(data[0].lat);
+                    const lon = parseFloat(data[0].lon);
+                    applyMapCoords(lat, lon, dir);
+                    showNotification("✓ Ubicación encontrada y ruta de Google Maps generada.", "success");
+                    return;
+                }
+            } catch (e) {
+                console.warn("Geocodificación:", e);
+            }
+
+            // Si es Pacata Baja o no hubo respuesta externa, usar coordenadas oficiales
+            if (dir.toLowerCase().includes('pacata')) {
+                applyMapCoords(-17.3731523, -66.1229818, dir);
+                showNotification("✓ Ubicación de Pacata Baja fijada en el mapa.", "success");
+                return;
+            }
+
+            const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dir)}`;
+            document.getElementById('cfg-ubicacion-url').value = directionsUrl;
+            const testBtn = document.getElementById('btn-test-map-url');
+            if (testBtn) testBtn.href = directionsUrl;
+            updateMapPreview('', dir);
+            showNotification("✓ Enlace 'Cómo llegar' de Google Maps generado para: " + dir, "success");
+        }
+
+        // Subida segura de imágenes
+        async function uploadImage(fileInput, tipo, hiddenInputId, previewImgId) {
+            if (!fileInput.files || !fileInput.files[0]) return;
+            const file = fileInput.files[0];
+
+            const formData = new FormData();
+            formData.append('imagen', file);
+            formData.append('tipo', tipo);
+
+            showNotification("Subiendo archivo de imagen...", "info");
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/subir-imagen?tipo=${encodeURIComponent(tipo)}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification("✓ Imagen subida con éxito y protegida.", "success");
+                    const fullPath = `/${json.url}`;
+                    document.getElementById(hiddenInputId).value = fullPath;
+                    document.getElementById(previewImgId).src = fullPath;
+
+                    // Si se subió el logo de la empresa, actualizar de inmediato el header y el favicon
+                    if (hiddenInputId === 'cfg-logo-url') {
+                        document.querySelectorAll('.dynamic-logo').forEach(img => {
+                            img.src = fullPath;
+                        });
+                        if (AppConfig && typeof AppConfig.updateFavicon === 'function') {
+                            AppConfig.updateFavicon(fullPath);
+                        }
+                    }
+                } else {
+                    showNotification(json.error || "Error al subir imagen.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification("Error de conexión durante la subida.", "error");
+            }
+        }
+
+        // Guardar configuración
+        async function submitConfigForm() {
+            let direccion = document.getElementById('cfg-direccion').value.trim();
+            let ubicacionUrl = document.getElementById('cfg-ubicacion-url').value.trim();
+            let ubicacionMapa = document.getElementById('cfg-ubicacion-mapa').value.trim();
+
+            // Si hay dirección pero falta enlace de Google Maps o tenía formato antiguo de búsqueda, generar enlace de 'Cómo llegar' directo
+            if (direccion && (!ubicacionUrl || ubicacionUrl.includes('google.com/maps/search/'))) {
+                if (direccion.toLowerCase().includes('pacata')) {
+                    ubicacionUrl = `https://www.google.com/maps/dir/?api=1&destination=-17.3731523,-66.1229818`;
+                } else {
+                    ubicacionUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(direccion)}`;
+                }
+                document.getElementById('cfg-ubicacion-url').value = ubicacionUrl;
+            }
+
+            // Si hay dirección pero falta iframe de mapa, generar mapa interactivo
+            if (direccion && !ubicacionMapa) {
+                ubicacionMapa = `<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=-66.133%2C-17.383%2C-66.113%2C-17.363&layer=mapnik&marker=-17.3731523%2C-66.1229818" style="width:100%;height:100%;min-height:260px;border:0;" allowfullscreen="" loading="lazy"></iframe>`;
+                document.getElementById('cfg-ubicacion-mapa').value = ubicacionMapa;
+            }
+
+            const tieneTiendaFisica = document.getElementById('cfg-tipo-fisica') && document.getElementById('cfg-tipo-fisica').checked ? 1 : 0;
+
+            const payload = {
+                nombre_negocio:      document.getElementById('cfg-nombre').value.trim(),
+                slogan:              document.getElementById('cfg-slogan').value.trim(),
+                descripcion:         document.getElementById('cfg-descripcion').value.trim(),
+                numero_whatsapp:     document.getElementById('cfg-whatsapp').value.trim(),
+                telefono:            document.getElementById('cfg-telefono').value.trim(),
+                email_contacto:      document.getElementById('cfg-email').value.trim(),
+                horario_atencion:    document.getElementById('cfg-horario').value.trim(),
+                tiene_tienda_fisica: tieneTiendaFisica,
+                direccion:           direccion,
+                ubicacion_url:       ubicacionUrl,
+                ubicacion_mapa:      ubicacionMapa,
+                color_primario:      document.getElementById('cfg-color-primario').value.trim(),
+                color_secundario:    document.getElementById('cfg-color-secundario').value.trim(),
+                color_oscuro:        document.getElementById('cfg-color-oscuro').value.trim(),
+                logo_url:            document.getElementById('cfg-logo-url').value.trim(),
+                qr_pago_url:         document.getElementById('cfg-qr-url').value.trim(),
+                enlaces_redes: {
+                    facebook:  document.getElementById('cfg-social-fb').value.trim(),
+                    instagram: document.getElementById('cfg-social-ig').value.trim(),
+                    tiktok:    document.getElementById('cfg-social-tk').value.trim()
+                }
+            };
+
+            try {
+                const apiBase = AppConfig.getApiBase();
+                const res = await AppConfig.authFetch(`${apiBase}/config`, {
+                    method: 'PUT',
+                    body: payload
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    showNotification("✓ ¡Configuración y ubicación guardadas con éxito!", "success");
+                    // Recargar variables en vivo
+                    AppConfig.applyConfig(payload);
+                } else {
+                    showNotification(json.error || "No se pudo guardar la configuración.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification("Error al conectar con el servidor.", "error");
+            }
+        }
+
+        document.getElementById('config-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            submitConfigForm();
+        });
+
+        async function logout() {
+            await AppConfig.logout();
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            loadConfigData();
+            await checkAdminAuth();
+
+            const mapInput = document.getElementById('cfg-ubicacion-mapa');
+            const dirInput = document.getElementById('cfg-direccion');
+            const urlInput = document.getElementById('cfg-ubicacion-url');
+            if (mapInput && dirInput) {
+                mapInput.addEventListener('input', (e) => {
+                    handleMapUrlInput(e.target.value);
+                });
+                if (urlInput) {
+                    urlInput.addEventListener('input', (e) => {
+                        handleMapUrlInput(e.target.value);
+                    });
+                }
+                dirInput.addEventListener('input', (e) => {
+                    if (!mapInput.value.trim()) {
+                        updateMapPreview('', e.target.value);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
